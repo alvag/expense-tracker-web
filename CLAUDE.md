@@ -91,6 +91,55 @@ The project enforces code quality through:
 - Pre-commit hooks that automatically fix and format staged files
 - Comprehensive TypeScript configuration with strict mode
 
+## Angular Best Practices
+
+**TypeScript Guidelines:**
+- Use strict type checking (already configured)
+- Prefer type inference when the type is obvious
+- Avoid `any` type; use `unknown` when type is uncertain
+
+**Component Architecture:**
+- Always use standalone components (no NgModules)
+- Do NOT set `standalone: true` - it's the default in modern Angular
+- Keep components small and focused on single responsibility
+- Use `input()` and `output()` functions instead of decorators
+- Set `changeDetection: ChangeDetectionStrategy.OnPush`
+- Prefer inline templates for small components
+
+**State Management with Signals:**
+- Use signals for local component state
+- Use `computed()` for derived state
+- Keep state transformations pure and predictable
+- Do NOT use `mutate()` - use `update()` or `set()` instead
+
+**Templates:**
+- Keep templates simple, avoid complex logic
+- Use native control flow: `@if`, `@for`, `@switch` instead of `*ngIf`, `*ngFor`, `*ngSwitch`
+- Use async pipe for observables
+- Do NOT use `ngClass` - use `class` bindings instead
+- Do NOT use `ngStyle` - use `style` bindings instead
+
+**Forms:**
+- Prefer Reactive Forms over Template-driven forms
+- Use Angular Material form components with Tailwind styling
+
+**Services:**
+- Design services around single responsibility
+- Use `providedIn: 'root'` for singleton services
+- Use `inject()` function instead of constructor injection
+
+**Host Bindings:**
+- Do NOT use `@HostBinding` and `@HostListener` decorators
+- Put host bindings inside the `host` object of component/directive decorator
+
+**Images:**
+- Use `NgOptimizedImage` for all static images
+- Note: `NgOptimizedImage` doesn't work with inline base64 images
+
+**Routing:**
+- Implement lazy loading for feature routes
+- Use route-based architecture with RouterOutlet
+
 ## Development Guidelines
 
 **Documentation Maintenance:** Always update this CLAUDE.md file with relevant information discovered during development, including new architectural decisions, important patterns, dependencies, or configuration changes.
