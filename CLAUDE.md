@@ -129,6 +129,7 @@ ng generate --help                      # List all available schematics
 - **Prettier:** Configured with custom rules (140 character line width)
 - **Husky + lint-staged:** Pre-commit hooks run linting and formatting automatically
 - **TypeScript:** Strict mode enabled with separate configs for app and specs
+- **PWA Support:** Angular Service Worker configured for offline functionality
 
 ## Code Quality Tools
 
@@ -186,6 +187,30 @@ The project enforces code quality through:
 **Routing:**
 - Implement lazy loading for feature routes
 - Use route-based architecture with RouterOutlet
+
+## PWA Configuration
+
+**Progressive Web App Features:**
+- **Service Worker:** Angular Service Worker (NGSW) configured for offline functionality
+- **App Manifest:** Customized for "Expense Tracker" with financial branding
+  - App name: "Expense Tracker" (short: "Expenses")
+  - Theme color: `#1E3A8A` (corporate blue)
+  - Background color: `#FFFFFF`
+  - Display mode: `standalone`
+  - Categories: finance, productivity, business
+- **Caching Strategy:**
+  - App shell: Prefetch strategy for immediate loading
+  - Assets (icons, images): Lazy loading with prefetch updates
+  - API calls: Freshness strategy with 1-hour cache and 10s timeout
+- **Icons:** Complete icon set (72x72 to 512x512) for all device sizes
+- **Build Requirement:** PWA features only work in production builds (`npm run build`)
+
+**Files Added/Modified:**
+- `ngsw-config.json` - Service worker configuration
+- `public/manifest.webmanifest` - App manifest with financial theme
+- `public/icons/` - Complete icon set for PWA
+- `src/app/app.config.ts` - Service worker providers added
+- `src/index.html` - Manifest link and theme color meta tags
 
 ## Development Guidelines
 
