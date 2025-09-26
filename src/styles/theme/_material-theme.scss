@@ -1,0 +1,191 @@
+@use "@angular/material" as mat;
+@use "sass:color";
+@use "sass:map";
+
+// Emit base Material styles once so component mixins can rely on them.
+@include mat.core();
+
+@function blend($base, $mixer, $weight) {
+  @return color.mix($mixer, $base, $weight);
+}
+
+@function build-neutral-variant($tones, $tint-color) {
+  $result: ();
+  @each $tone, $value in $tones {
+    @if $tone == 0 {
+      $result: map.set($result, $tone, #000000);
+    } @else if $tone == 100 {
+      $result: map.set($result, $tone, #ffffff);
+    } @else {
+      $weight: if($tone <= 40, 18%, if($tone <= 70, 12%, 8%));
+      $result: map.set($result, $tone, blend($value, $tint-color, $weight));
+    }
+  }
+  @return $result;
+}
+
+$financial-primary-tones: (
+  0: #000000,
+  10: #1e3a8a,
+  20: #1e40af,
+  25: blend(#1e40af, #1d4ed8, 45%),
+  30: #1d4ed8,
+  35: blend(#1d4ed8, #2563eb, 45%),
+  40: #2563eb,
+  50: #3b82f6,
+  60: #60a5fa,
+  70: #93c5fd,
+  80: #bfdbfe,
+  90: #dbeafe,
+  95: #eff6ff,
+  98: blend(#eff6ff, #ffffff, 88%),
+  99: blend(#eff6ff, #ffffff, 94%),
+  100: #ffffff,
+);
+
+$financial-secondary-tones: (
+  0: #000000,
+  10: #064e3b,
+  20: #065f46,
+  25: blend(#065f46, #047857, 50%),
+  30: #047857,
+  35: blend(#047857, #059669, 55%),
+  40: #059669,
+  50: #10b981,
+  60: #34d399,
+  70: #6ee7b7,
+  80: #a7f3d0,
+  90: #d1fae5,
+  95: #ecfdf5,
+  98: blend(#ecfdf5, #ffffff, 88%),
+  99: blend(#ecfdf5, #ffffff, 94%),
+  100: #ffffff,
+);
+
+$financial-neutral-tones: (
+  0: #000000,
+  10: #212121,
+  20: blend(#212121, #424242, 45%),
+  25: blend(#424242, #616161, 30%),
+  30: #424242,
+  35: blend(#424242, #616161, 55%),
+  40: #616161,
+  50: #757575,
+  60: #9e9e9e,
+  70: #bdbdbd,
+  80: #e0e0e0,
+  90: #f5f5f5,
+  95: #fafafa,
+  98: #fdfdfd,
+  99: #fefefe,
+  100: #ffffff,
+);
+
+$financial-neutral-variant-tones: build-neutral-variant($financial-neutral-tones, #3b82f6);
+
+$financial-error-tones: (
+  0: #000000,
+  10: #7f1d1d,
+  20: #991b1b,
+  25: blend(#991b1b, #b91c1c, 45%),
+  30: #b91c1c,
+  35: blend(#b91c1c, #dc2626, 55%),
+  40: #dc2626,
+  50: #ef4444,
+  60: #f87171,
+  70: #fca5a5,
+  80: #fecaca,
+  90: #fee2e2,
+  95: #fef2f2,
+  98: blend(#fef2f2, #ffffff, 90%),
+  99: blend(#fef2f2, #ffffff, 95%),
+  100: #ffffff,
+);
+
+$financial-amber-base: #f59e0b;
+$financial-tertiary-tones: (
+  0: #000000,
+  10: color.scale($financial-amber-base, $lightness: -62%, $saturation: -12%),
+  20: color.scale($financial-amber-base, $lightness: -52%, $saturation: -10%),
+  25: color.scale($financial-amber-base, $lightness: -45%, $saturation: -8%),
+  30: color.scale($financial-amber-base, $lightness: -36%, $saturation: -6%),
+  35: color.scale($financial-amber-base, $lightness: -28%, $saturation: -4%),
+  40: color.scale($financial-amber-base, $lightness: -18%, $saturation: -2%),
+  50: $financial-amber-base,
+  60: color.scale($financial-amber-base, $lightness: 12%, $saturation: -2%),
+  70: color.scale($financial-amber-base, $lightness: 26%, $saturation: -4%),
+  80: color.scale($financial-amber-base, $lightness: 40%, $saturation: -6%),
+  90: color.scale($financial-amber-base, $lightness: 55%, $saturation: -8%),
+  95: color.scale($financial-amber-base, $lightness: 70%, $saturation: -9%),
+  98: color.scale($financial-amber-base, $lightness: 84%, $saturation: -10%),
+  99: color.scale($financial-amber-base, $lightness: 90%, $saturation: -10%),
+  100: #ffffff,
+);
+
+$financial-shared-tones: (
+  secondary: $financial-secondary-tones,
+  neutral: $financial-neutral-tones,
+  neutral-variant: $financial-neutral-variant-tones,
+  error: $financial-error-tones,
+);
+
+$financial-primary-palette: map.merge($financial-primary-tones, $financial-shared-tones);
+$financial-secondary-palette: map.merge($financial-secondary-tones, $financial-shared-tones);
+$financial-tertiary-palette: map.merge($financial-tertiary-tones, $financial-shared-tones);
+
+$_theme-base: (
+  typography: (
+    plain-family: (
+      "Inter",
+      sans-serif,
+    ),
+    brand-family: (
+      "Inter",
+      sans-serif,
+    ),
+    bold-weight: 700,
+    medium-weight: 500,
+    regular-weight: 400,
+  ),
+  density: (
+    scale: 0,
+  ),
+);
+
+$financial-light-theme: mat.define-theme(
+  map.merge(
+    $_theme-base,
+    (
+      color: (
+        theme-type: light,
+        primary: $financial-primary-palette,
+        tertiary: $financial-tertiary-palette,
+      ),
+    )
+  )
+);
+
+$financial-dark-theme: mat.define-theme(
+  map.merge(
+    $_theme-base,
+    (
+      color: (
+        theme-type: dark,
+        primary: $financial-primary-palette,
+        tertiary: $financial-tertiary-palette,
+      ),
+    )
+  )
+);
+
+:root {
+  @include mat.system-level-colors($financial-light-theme);
+  @include mat.system-level-typography($financial-light-theme);
+  @include mat.all-component-themes($financial-light-theme);
+}
+
+[data-theme="dark"] {
+  @include mat.system-level-colors($financial-dark-theme);
+  @include mat.system-level-typography($financial-dark-theme);
+  @include mat.all-component-colors($financial-dark-theme);
+}

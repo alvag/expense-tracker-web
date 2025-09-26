@@ -76,6 +76,53 @@ ng generate --help                      # List all available schematics
   <button mat-raised-button
           class="!bg-blue-600 !text-white hover:!bg-blue-700 !px-6 !py-3">
   ```
+- **Theme Structure:**
+  - `src/styles/theme/_material-theme.scss` - Material theme configuration with financial color palette
+  - `src/styles/theme/_tailwind-theme.scss` - Custom CSS variables and utility classes
+  - Consistent color variables shared between Material and Tailwind
+
+**Financial Color Palette:**
+
+*Primary - Azul Corporativo (Corporate Blue):*
+- Purpose: Trust, stability, and main corporate actions
+- Main color: `#1E40AF` (blue-800)
+- Full spectrum: `#EFF6FF` (50) to `#1E3A8A` (900)
+- Usage: Primary buttons, headers, brand elements
+
+*Accent - Verde Financiero (Financial Green):*
+- Purpose: Growth, profits, and positive financial indicators
+- Main color: `#059669` (emerald-600)
+- Full spectrum: `#ECFDF5` (50) to `#064E3B` (900)
+- Usage: Success states, profit indicators, positive trends
+
+*Warn - Rojo Alerta (Alert Red):*
+- Purpose: Losses, warnings, and negative financial indicators
+- Main color: `#DC2626` (red-600)
+- Full spectrum: `#FEF2F2` (50) to `#7F1D1D` (900)
+- Usage: Error states, loss indicators, critical warnings
+
+*Secondary Colors:*
+- **Azul Claro** `#3B82F6` (blue-500): Interactive elements, links
+- **Amarillo Precaución** `#F59E0B` (amber-500): Important notifications
+- **Gris Neutro** `#64748B` (slate-500): Secondary text, neutral UI elements
+
+*Implementation:*
+- **Material Theme:** Uses Angular Material 20's modern `@use` syntax with `mat.define-theme()` API
+- **M3 Palette Structure:** Complete M3-compliant palette definitions with values from 0-100
+- **Tailwind Variables:** CSS custom properties in `_tailwind-theme.css` (CSS format, not SCSS)
+- **System Variables:** Theme uses Angular Material's system variables for better customization
+- Both systems use identical color values for consistency
+
+*Theme Configuration:*
+- Located in `src/styles/theme/_material-theme.scss`
+- Uses custom M3-compliant palette definitions with complete 0-100 tone ranges
+- Primary palette: Financial blue (`#1E3A8A` to `#3B82F6`) for trust and stability
+- Secondary palette: Financial green (`#064E3B` to `#10B981`) for growth indicators
+- Tertiary palette: Financial amber (`#F59E0B` based) for warnings and highlights
+- Error palette: Financial red (`#7F1D1D` to `#EF4444`) for losses and alerts
+- Neutral palettes with subtle blue tinting for cohesive brand appearance
+- Light and dark theme variants using `mat.define-theme()` with modern M3 API
+- Typography configured with Inter font family and proper weight definitions
 
 **Development Setup:**
 - **ESLint:** Configured with Angular-specific rules and accessibility checks
