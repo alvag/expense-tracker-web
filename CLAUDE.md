@@ -71,7 +71,7 @@ ng generate --help                      # List all available schematics
   - Layout, grids, spacing, colors, typography
   - Hover/focus/active states
   - Custom brand-specific components
-- **Override Strategy:** Use `!` prefix in Tailwind classes to override Material styles
+- **Override Strategy:** Use `!` prefix in Tailwind classes to override Material styles, only when necessary and for specific cases
   ```html
   <button mat-raised-button
           class="!bg-blue-600 !text-white hover:!bg-blue-700 !px-6 !py-3">

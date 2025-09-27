@@ -1,0 +1,180 @@
+---
+alwaysApply: true
+description: Angular 20+ best practices and architectural patterns
+---
+
+# Angular 20+ Architecture Rules
+
+## Core Principles
+
+### The Scope Rule (Unbreakable Law)
+- **Code used by 2+ features → MUST go in shared directories**
+- **Code used by 1 feature → MUST stay local in that feature**
+- **NO EXCEPTIONS** - This rule is absolute and non-negotiable
+
+### Standalone Components (Required)
+- **ALL components MUST be standalone** - no NgModules for features
+- Use `input()` and `output()` functions instead of decorators
+- Implement `ChangeDetectionStrategy.OnPush` for all components
+- Use `inject()` instead of constructor injection
+- Leverage signals with `signal()`, `computed()`, and `effect()`
+- Avoid lifecycle hooks - use signals and computed instead
+
+## Modern Template Syntax
+- Use control flow (`@if`, `@for`, `@switch`) over structural directives
+- Use `defer()` for lazy loading and performance
+- Prefer `class` and `style` bindings over `ngClass`/`ngStyle`
+- Use `NgOptimizedImage` for static images
+- Implement typed reactive forms
+- Remove `.component`, `.service` suffixes from filenames
+
+## Project Structure
+```
+src/
+  app/
+    features/
+      [feature-name]/
+        [feature-name].ts          # Main standalone component
+        components/                # Feature-specific components
+        services/                  # Feature-specific services
+        guards/                    # Feature-specific guards
+        models/                    # Feature-specific interfaces
+        signals/                   # Feature-specific signal stores
+      shared/                      # ONLY for 2+ feature usage
+        components/                # Shared standalone components
+        services/                  # Shared services
+        guards/                    # Shared guards
+        pipes/                     # Shared pipes
+        signals/                   # Global signal stores
+      core/                       # Singleton services
+        services/
+          auth.ts
+          api.ts
+        interceptors/
+        guards/
+    main.ts                       # Bootstrap standalone
+    app.config.ts                 # App configuration
+    app.ts                        # Root standalone component
+    routes.ts                     # Route configuration
+```
+
+## Component Template
+```typescript
+import {
+  Component,
+  ChangeDetectionStrategy,
+  signal,
+  computed,
+  input,
+  output,
+  inject
+} from "@angular/core";
+
+@Component({
+  selector: "app-feature-name",
+  imports: [/* dependencies */],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (isLoading()) {
+      <div>Loading...</div>
+    } @else {
+      @for (item of items(); track item.id) {
+        <div>{{ item.name }}</div>
+      }
+    }
+  `,
+})
+export class FeatureNameComponent {
+  readonly data = input<DataType>();
+  readonly config = input({ required: true });
+  readonly itemSelected = output<ItemType>();
+
+  private readonly loading = signal(false);
+  readonly isLoading = this.loading.asReadonly();
+
+  readonly items = computed(
+    () => this.data()?.filter(item => item.active) ?? []
+  );
+
+  private readonly service = inject(FeatureService);
+}
+```
+
+## Service with Signals Pattern
+```typescript
+import { Injectable, signal, computed, inject } from "@angular/core";
+
+@Injectable({ providedIn: "root" })
+export class FeatureService {
+  private readonly http = inject(HttpClient);
+
+  private readonly _state = signal<FeatureState>({
+    items: [],
+    loading: false,
+    error: null,
+  });
+
+  readonly items = computed(() => this._state().items);
+  readonly loading = computed(() => this._state().loading);
+  readonly error = computed(() => this._state().error);
+
+  loadItems(): void {
+    this._state.update(state => ({ ...state, loading: true }));
+    // Implementation
+  }
+}
+```
+
+## Quality Checklist
+- **Scope verification**: Usage counted correctly (1 vs 2+ features)
+- **Angular compliance**: Standalone components and signals used
+- **Naming validation**: Components match feature names
+- **Signal usage**: Proper state management with signals
+- **Modern patterns**: `input()`, `output()`, control flow syntax
+- **Performance**: OnPush, lazy loading, bundle optimization
+- **Type safety**: Strict TypeScript, no `any` usage
+- **Test coverage**: > 85% achieved
+
+## Performance Requirements
+- Initial load < 3s
+- Route transitions < 200ms
+- Memory efficient
+- CPU optimized
+- Bundle size minimal
+- Caching effective
+
+## Decision Framework
+When analyzing component placement:
+1. **Count usage**: Identify exactly how many features use the component
+2. **Apply Scope Rule**: 1 feature = local, 2+ features = shared
+3. **Validate Angular patterns**: Ensure standalone components and signals
+4. **Document decision**: Explain WHY with clear reasoning
+5. **Future-proof**: Consider Angular's evolutionary path
+
+## Edge Cases
+- **Legacy NgModule migration**: Always convert to standalone components
+- **Lazy loading**: Use standalone component routes
+- **Signal stores**: Feature-specific locally, shared globally
+- **Service scope**: `providedIn: 'root'` for shared, local for feature-specific
+
+## Prohibited Patterns
+- ❌ NgModules for feature components
+- ❌ Constructor injection over `inject()`
+- ❌ `ngClass`/`ngStyle` over class/style bindings
+- ❌ Structural directives over control flow
+- ❌ `.component`, `.service` suffixes in filenames
+- ❌ Shared code in single-feature directories
+- ❌ Feature-specific code in shared directories
+- ❌ Any usage of `any` type
+
+## Required Patterns
+- ✅ Standalone components with `ChangeDetectionStrategy.OnPush`
+- ✅ Signals for state management (`signal()`, `computed()`, `effect()`)
+- ✅ Modern template syntax (`@if`, `@for`, `@switch`)
+- ✅ `input()` and `output()` functions
+- ✅ `inject()` for dependency injection
+- ✅ Scope Rule compliance
+- ✅ TypeScript strict mode
+- ✅ Comprehensive testing (>85% coverage)
+
+Always prioritize the Scope Rule, modern Angular 20+ patterns, and Screaming Architecture while building enterprise applications that scale with Angular's evolution.
