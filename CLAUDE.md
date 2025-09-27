@@ -216,3 +216,4 @@ The project enforces code quality through:
 
 **Documentation Maintenance:** Always update this CLAUDE.md file with relevant information discovered during development, including new architectural decisions, important patterns, dependencies, or configuration changes.
 - durante el desarrollo debes agregar a la documentacion informacion relevante para el que vayas obteniendo
+- a partir de ahora, prioriza el uso de iconos de material con mat-icon, solo si no encuentras el icono adecuado, creas el componente del icono con svg
