@@ -188,6 +188,31 @@ The project enforces code quality through:
 - Implement lazy loading for feature routes
 - Use route-based architecture with RouterOutlet
 
+## UI Components
+
+**Button Component (`src/app/shared/ui/button/button.ts`):**
+- Unified button component with multiple variants for consistent styling
+- **Selector:** `<app-button>`
+- **Variants Available:**
+  - `primary` - Azul sólido, variante por defecto para uso general (bg-blue-600)
+  - `gradient` - Gradiente azul-verde para acciones destacadas (gradiente from-blue-600 to-emerald-600)
+  - `secondary` - Fondo gris claro para acciones secundarias (bg-slate-100)
+  - `outline` - Borde con fondo blanco para acciones terciarias y botones con iconos (border border-slate-300)
+- **Props:**
+  - `variant`: ButtonVariant (default: 'primary')
+  - `size`: 'sm' | 'md' | 'lg' (default: 'md')
+  - `type`: 'button' | 'submit' | 'reset' (default: 'button')
+  - `disabled`: boolean (default: false)
+  - `fullWidth`: boolean (default: false)
+  - `buttonClick`: output event emitter
+- **Uso:**
+  ```html
+  <app-button variant="gradient" [fullWidth]="true" type="submit">
+    Texto del botón
+  </app-button>
+  ```
+- **Estilos:** Usa clases de Tailwind CSS con efectos hover, focus, y transformaciones
+
 ## PWA Configuration
 
 **Progressive Web App Features:**
