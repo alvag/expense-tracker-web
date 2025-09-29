@@ -1,0 +1,166 @@
+import { Component, input, output, signal, computed, inject, DestroyRef, OnInit } from '@angular/core';
+import { ControlValueAccessor, FormControl, NgControl } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+export type InputType = 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search';
+export type InputMode = 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
+
+@Component({
+  selector: 'app-input',
+  templateUrl: './input.html',
+  styleUrl: './input.scss',
+})
+export class InputComponent implements ControlValueAccessor, OnInit {
+  private destroyRef = inject(DestroyRef);
+  private readonly ngControl = inject(NgControl, { self: true, optional: true });
+
+  // Input properties
+  type = input<InputType>('text');
+  inputMode = input<InputMode>('text');
+  placeholder = input<string>('');
+  disabled = input<boolean>(false);
+  readonly = input<boolean>(false);
+  required = input<boolean>(false);
+  minLength = input<number>();
+  maxLength = input<number>();
+  min = input<number>();
+  max = input<number>();
+  step = input<number>();
+  pattern = input<string>();
+  autocomplete = input<string>('off');
+  id = input<string>();
+  name = input<string>();
+  ariaLabel = input<string>();
+  ariaDescribedBy = input<string>();
+
+  // Output events
+  inputChange = output<string>();
+  inputBlur = output<void>();
+  inputFocus = output<void>();
+
+  // Internal state
+  private _value = signal<string>('');
+  private _touched = signal<boolean>(false);
+  private _focused = signal<boolean>(false);
+  private _controlInvalid = signal<boolean>(false);
+
+  // Computed properties
+  value = computed(() => this._value());
+  touched = computed(() => this._touched());
+  focused = computed(() => this._focused());
+
+  // Error state computed property
+  hasError = computed(() => {
+    return this._touched() && this._controlInvalid();
+  });
+
+  // Simple prefix/suffix detection (always true for now since we're using slots)
+  hasPrefix = computed(() => true);
+  hasSuffix = computed(() => false);
+
+  inputClasses = computed(() => {
+    const classes = [
+      'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed',
+    ];
+
+    if (this.hasPrefix()) {
+      classes.push('pl-10');
+    }
+
+    if (this.hasSuffix()) {
+      classes.push('pr-10');
+    }
+
+    if (this.hasError()) {
+      classes.push('border-red-300', 'focus:border-red-500', 'focus:ring-red-500/20');
+    }
+
+    return classes.join(' ');
+  });
+
+  // Control Value Accessor properties
+  private onChange = (_: string) => {
+    // This will be overridden by registerOnChange
+  };
+  private onTouched = () => {
+    // This will be overridden by registerOnTouched
+  };
+
+  // Form control for internal validation - make it public for template access
+  formControl = new FormControl('');
+
+  constructor() {
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+
+    // Subscribe to form control value changes
+    this.formControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(value => {
+      const stringValue = value || '';
+      this._value.set(stringValue);
+      this.onChange(stringValue);
+      this.inputChange.emit(stringValue);
+    });
+  }
+
+  ngOnInit(): void {
+    this.setupExternalControlBindings();
+  }
+
+  private setupExternalControlBindings(): void {
+    const control = this.ngControl?.control;
+    if (!control) {
+      queueMicrotask(() => this.setupExternalControlBindings());
+      return;
+    }
+
+    this._controlInvalid.set(control.invalid ?? false);
+    this._touched.set(control.touched ?? false);
+
+    control.statusChanges?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this._controlInvalid.set(control.invalid ?? false);
+      this._touched.set(control.touched ?? false);
+    });
+  }
+
+  // Control Value Accessor implementation
+  writeValue(value: string | null): void {
+    const stringValue = value || '';
+    this._value.set(stringValue);
+    this.formControl.setValue(stringValue, { emitEvent: false });
+  }
+
+  registerOnChange(fn: (value: string) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    if (isDisabled) {
+      this.formControl.disable({ emitEvent: false });
+    } else {
+      this.formControl.enable({ emitEvent: false });
+    }
+  }
+
+  // Event handlers
+  onInputChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.formControl.setValue(target.value);
+  }
+
+  onInputBlur(): void {
+    this._touched.set(true);
+    this._focused.set(false);
+    this.onTouched();
+    this.inputBlur.emit();
+  }
+
+  onInputFocus(): void {
+    this._focused.set(true);
+    this.inputFocus.emit();
+  }
+}

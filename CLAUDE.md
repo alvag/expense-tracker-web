@@ -213,6 +213,79 @@ The project enforces code quality through:
   ```
 - **Estilos:** Usa clases de Tailwind CSS con efectos hover, focus, y transformaciones
 
+**Input Component (`src/app/shared/ui/input/input.ts`):**
+- Reusable input component with Control Value Accessor for Angular reactive forms
+- **Selector:** `<app-input>`
+- **Features:**
+  - Complete Control Value Accessor implementation for seamless form integration
+  - Content projection for prefix and suffix elements using `[slot="prefix"]` and `[slot="suffix"]`
+  - Signal-based reactive state management with Angular 20 modern patterns
+  - Comprehensive input attributes support (type, inputmode, validation, accessibility)
+  - Built-in error state styling with Tailwind CSS classes
+  - Automatic padding adjustment when prefix/suffix content is present
+- **Input Properties:**
+  - `type`: InputType ('text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search') - default: 'text'
+  - `inputMode`: InputMode ('text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url')
+  - `placeholder`: string - placeholder text
+  - `disabled`: boolean - disable the input
+  - `readonly`: boolean - make input read-only
+  - `required`: boolean - mark as required field
+  - `minLength`, `maxLength`: number - string length validation
+  - `min`, `max`, `step`: number - numeric validation and increment
+  - `pattern`: string - regex pattern validation
+  - `autocomplete`: string - autocomplete attribute (default: 'off')
+  - `id`, `name`: string - form identification
+  - `ariaLabel`, `ariaDescribedBy`: string - accessibility attributes
+- **Output Events:**
+  - `inputChange`: string - emitted on value change
+  - `inputBlur`: void - emitted on blur
+  - `inputFocus`: void - emitted on focus
+- **Computed Properties:**
+  - `value()`: current input value
+  - `touched()`: whether input has been touched
+  - `focused()`: whether input is currently focused
+  - `hasPrefix()`, `hasSuffix()`: content projection detection
+- **Usage:**
+  ```html
+  <!-- Basic usage -->
+  <app-input
+    type="email"
+    placeholder="Ingresa tu email"
+    [formControl]="emailControl">
+  </app-input>
+
+  <!-- With prefix and suffix -->
+  <app-input
+    type="number"
+    inputMode="decimal"
+    placeholder="0.00"
+    [formControl]="amountControl">
+    <span slot="prefix" class="text-slate-500">$</span>
+    <span slot="suffix" class="text-slate-500">USD</span>
+  </app-input>
+
+  <!-- With Material icon prefix -->
+  <app-input
+    type="text"
+    placeholder="Buscar..."
+    [formControl]="searchControl">
+    <mat-icon slot="prefix" class="text-slate-400">search</mat-icon>
+  </app-input>
+  ```
+- **Form Integration:**
+  ```typescript
+  // In component
+  searchControl = new FormControl('');
+
+  // Reactive to changes
+  ngOnInit() {
+    this.searchControl.valueChanges.subscribe(value => {
+      console.log('Search value:', value);
+    });
+  }
+  ```
+- **Styling:** Uses Tailwind CSS with financial color palette, automatic error states, and responsive design
+
 ## PWA Configuration
 
 **Progressive Web App Features:**
