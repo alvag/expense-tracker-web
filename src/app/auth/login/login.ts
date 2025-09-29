@@ -6,10 +6,11 @@ import { IconEmail } from '../../shared/icons/icon-email/icon-email';
 import { IconLock } from '../../shared/icons/icon-lock/icon-lock';
 import { ButtonComponent } from '../../shared/ui/button/button';
 import { InputComponent } from '../../shared/ui/input/input';
+import { FormField } from '../../shared/ui/form-field/form-field';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, IconGoogle, IconFacebook, IconEmail, IconLock, ButtonComponent, InputComponent],
+  imports: [ReactiveFormsModule, IconGoogle, IconFacebook, IconEmail, IconLock, ButtonComponent, InputComponent, FormField],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

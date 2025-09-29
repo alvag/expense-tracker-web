@@ -14,7 +14,11 @@ export class InputComponent implements ControlValueAccessor, OnInit {
   private destroyRef = inject(DestroyRef);
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
 
+  // Static counter for auto-generated IDs
+  private static nextId = 0;
+
   // Input properties
+  label = input<string>('');
   type = input<InputType>('text');
   inputMode = input<InputMode>('text');
   placeholder = input<string>('');
@@ -28,7 +32,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
   step = input<number>();
   pattern = input<string>();
   autocomplete = input<string>('off');
-  id = input<string>();
+  fieldId = input<string>(`input-${InputComponent.nextId++}`);
   name = input<string>();
   ariaLabel = input<string>();
   ariaDescribedBy = input<string>();
@@ -48,6 +52,24 @@ export class InputComponent implements ControlValueAccessor, OnInit {
   value = computed(() => this._value());
   touched = computed(() => this._touched());
   focused = computed(() => this._focused());
+
+  // Check if field is required (from control validators or input prop)
+  isRequired = computed(() => {
+    const control = this.ngControl?.control;
+    if (control) {
+      // Check if control has Validators.required
+      // We test by validating an empty control
+      const testControl = new FormControl('');
+      if (control.validator) {
+        const validationResult = control.validator(testControl);
+        if (validationResult && validationResult['required']) {
+          return true;
+        }
+      }
+    }
+    // Fallback to input property
+    return this.required();
+  });
 
   // Error state computed property
   hasError = computed(() => {

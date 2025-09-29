@@ -1,0 +1,7 @@
+<div class="mb-5">
+  <!-- Content projection for input component -->
+  <ng-content></ng-content>
+
+  <!-- Error messages -->
+  <app-field-error [control]="control()" [messages]="errorMessages()" />
+</div>

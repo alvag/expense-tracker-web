@@ -1,0 +1,140 @@
+# Architecture
+
+Complete architectural documentation for the Expense Tracker application.
+
+## Overview
+
+**Angular Version:** Angular 20 with modern standalone components architecture
+
+### Key Architectural Decisions
+
+- **Standalone Components:** Uses Angular's modern standalone component architecture without NgModules
+- **Zoneless Change Detection:** Configured with `provideZonelessChangeDetection()` for better performance
+- **Signal-based State:** Uses Angular signals for reactive state management
+- **Router-first Design:** App structure centers around `RouterOutlet` with route-based architecture
+
+### Project Structure
+
+- `src/app/app.ts` - Root standalone component with signal-based state
+- `src/app/app.config.ts` - Application configuration with providers
+- `src/app/app.routes.ts` - Route configuration (currently empty)
+- `src/main.ts` - Bootstrap application using `bootstrapApplication()`
+
+---
+
+## Angular Best Practices
+
+### TypeScript Guidelines
+
+- Use strict type checking (already configured)
+- Prefer type inference when the type is obvious
+- Avoid `any` type; use `unknown` when type is uncertain
+
+### Component Architecture
+
+- Always use standalone components (no NgModules)
+- Do NOT set `standalone: true` - it's the default in modern Angular
+- Keep components small and focused on single responsibility
+- Use `input()` and `output()` functions instead of decorators
+- Set `changeDetection: ChangeDetectionStrategy.OnPush`
+- Prefer inline templates for small components
+
+### State Management with Signals
+
+- Use signals for local component state
+- Use `computed()` for derived state
+- Keep state transformations pure and predictable
+- Do NOT use `mutate()` - use `update()` or `set()` instead
+
+### Templates
+
+- Keep templates simple, avoid complex logic
+- Use native control flow: `@if`, `@for`, `@switch` instead of `*ngIf`, `*ngFor`, `*ngSwitch`
+- Use async pipe for observables
+- Do NOT use `ngClass` - use `class` bindings instead
+- Do NOT use `ngStyle` - use `style` bindings instead
+
+### Forms
+
+- Prefer Reactive Forms over Template-driven forms
+- Use Angular Material form components with Tailwind styling
+
+### Services
+
+- Design services around single responsibility
+- Use `providedIn: 'root'` for singleton services
+- Use `inject()` function instead of constructor injection
+
+### Host Bindings
+
+- Do NOT use `@HostBinding` and `@HostListener` decorators
+- Put host bindings inside the `host` object of component/directive decorator
+
+### Images
+
+- Use `NgOptimizedImage` for all static images
+- Note: `NgOptimizedImage` doesn't work with inline base64 images
+
+### Routing
+
+- Implement lazy loading for feature routes
+- Use route-based architecture with RouterOutlet
+
+---
+
+## Code Quality Tools
+
+The project enforces code quality through:
+
+- ESLint with Angular, TypeScript, and accessibility rules
+- Prettier with Angular template parser support
+- Pre-commit hooks that automatically fix and format staged files
+- Comprehensive TypeScript configuration with strict mode
+
+---
+
+## PWA Configuration
+
+### Progressive Web App Features
+
+- **Service Worker:** Angular Service Worker (NGSW) configured for offline functionality
+- **App Manifest:** Customized for "Expense Tracker" with financial branding
+  - App name: "Expense Tracker" (short: "Expenses")
+  - Theme color: `#1E3A8A` (corporate blue)
+  - Background color: `#FFFFFF`
+  - Display mode: `standalone`
+  - Categories: finance, productivity, business
+
+### Caching Strategy
+
+- App shell: Prefetch strategy for immediate loading
+- Assets (icons, images): Lazy loading with prefetch updates
+- API calls: Freshness strategy with 1-hour cache and 10s timeout
+
+### Icons
+
+Complete icon set (72x72 to 512x512) for all device sizes
+
+### Build Requirement
+
+PWA features only work in production builds (`npm run build`)
+
+### Files Added/Modified
+
+- `ngsw-config.json` - Service worker configuration
+- `public/manifest.webmanifest` - App manifest with financial theme
+- `public/icons/` - Complete icon set for PWA
+- `src/app/app.config.ts` - Service worker providers added
+- `src/index.html` - Manifest link and theme color meta tags
+
+---
+
+## Development Guidelines
+
+**Documentation Maintenance:** Always update relevant documentation files in the `docs/` folder when:
+- Adding new architectural decisions or patterns
+- Introducing new dependencies or configuration
+- Making important changes to project structure
+- Discovering useful patterns during development
+
+**Icon Usage:** Prioritize using Material icons with `mat-icon`. Only create custom SVG icon components if the appropriate Material icon is not available.

@@ -7,41 +7,29 @@
 
   <!-- Login Form -->
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
-    <!-- Email Field -->
-    <div class="space-y-2">
-      <label for="email" class="block text-sm font-medium text-slate-700"> Correo electrónico </label>
-      <app-input type="email" id="email" placeholder="tu@email.com" formControlName="email">
+    <app-form-field
+      [control]="loginForm.get('email')"
+      [errorMessages]="{
+        required: 'El correo electrónico es obligatorio',
+        email: 'Por favor ingresa un correo electrónico válido',
+      }"
+    >
+      <app-input label="Correo electrónico" type="email" fieldId="email" placeholder="tu@email.com" formControlName="email">
         <icon-email slot="prefix" class="h-5 w-5 text-slate-400" />
       </app-input>
-      @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
-        <p class="text-sm text-red-600 mt-1">
-          @if (loginForm.get('email')?.errors?.['required']) {
-            El correo electrónico es obligatorio
-          }
-          @if (loginForm.get('email')?.errors?.['email']) {
-            Por favor ingresa un correo electrónico válido
-          }
-        </p>
-      }
-    </div>
+    </app-form-field>
 
-    <!-- Password Field -->
-    <div class="space-y-2">
-      <label for="password" class="block text-sm font-medium text-slate-700"> Contraseña </label>
-      <app-input type="password" id="password" placeholder="••••••••" formControlName="password">
+    <app-form-field
+      [control]="loginForm.get('password')"
+      [errorMessages]="{
+        required: 'La contraseña es obligatoria',
+        minlength: 'La contraseña debe tener al menos 6 caracteres',
+      }"
+    >
+      <app-input label="Contraseña" type="password" fieldId="password" placeholder="••••••••" formControlName="password">
         <icon-lock slot="prefix" class="h-5 w-5 text-slate-400" />
       </app-input>
-      @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
-        <p class="text-sm text-red-600 mt-1">
-          @if (loginForm.get('password')?.errors?.['required']) {
-            La contraseña es obligatoria
-          }
-          @if (loginForm.get('password')?.errors?.['minlength']) {
-            La contraseña debe tener al menos 6 caracteres
-          }
-        </p>
-      }
-    </div>
+    </app-form-field>
 
     <!-- Remember me & Forgot password -->
     <div class="flex items-center justify-between">

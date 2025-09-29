@@ -1,37 +1,50 @@
-<div class="relative flex items-center">
-  <!-- Prefix content projection -->
-  <div class="absolute left-3 z-10 flex items-center pointer-events-none">
-    <ng-content select="[slot=prefix]"></ng-content>
-  </div>
+<div class="space-y-2">
+  <!-- Label -->
+  @if (label()) {
+    <label [for]="fieldId()" class="block text-sm font-medium text-slate-700">
+      {{ label() }}
+      @if (isRequired()) {
+        <span class="text-red-600">*</span>
+      }
+    </label>
+  }
 
-  <!-- Input element -->
-  <input
-    [type]="type()"
-    [attr.inputmode]="inputMode() || undefined"
-    [placeholder]="placeholder()"
-    [disabled]="disabled()"
-    [readonly]="readonly()"
-    [required]="required()"
-    [attr.minlength]="minLength() || undefined"
-    [attr.maxlength]="maxLength() || undefined"
-    [min]="min() || undefined"
-    [max]="max() || undefined"
-    [step]="step() || undefined"
-    [pattern]="pattern() || undefined"
-    [autocomplete]="autocomplete()"
-    [id]="id() || undefined"
-    [name]="name() || undefined"
-    [attr.aria-label]="ariaLabel() || undefined"
-    [attr.aria-describedby]="ariaDescribedBy() || undefined"
-    [value]="value()"
-    (input)="onInputChange($event)"
-    (blur)="onInputBlur()"
-    (focus)="onInputFocus()"
-    [class]="inputClasses()"
-  />
+  <!-- Input wrapper -->
+  <div class="relative flex items-center">
+    <!-- Prefix content projection -->
+    <div class="absolute left-3 z-10 flex items-center pointer-events-none">
+      <ng-content select="[slot=prefix]"></ng-content>
+    </div>
 
-  <!-- Suffix content projection -->
-  <div class="absolute right-3 z-10 flex items-center pointer-events-none">
-    <ng-content select="[slot=suffix]"></ng-content>
+    <!-- Input element -->
+    <input
+      [type]="type()"
+      [attr.inputmode]="inputMode() || undefined"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [required]="isRequired()"
+      [attr.minlength]="minLength() || undefined"
+      [attr.maxlength]="maxLength() || undefined"
+      [min]="min() || undefined"
+      [max]="max() || undefined"
+      [step]="step() || undefined"
+      [pattern]="pattern() || undefined"
+      [autocomplete]="autocomplete()"
+      [id]="fieldId()"
+      [name]="name() || undefined"
+      [attr.aria-label]="ariaLabel() || undefined"
+      [attr.aria-describedby]="ariaDescribedBy() || undefined"
+      [value]="value()"
+      (input)="onInputChange($event)"
+      (blur)="onInputBlur()"
+      (focus)="onInputFocus()"
+      [class]="inputClasses()"
+    />
+
+    <!-- Suffix content projection -->
+    <div class="absolute right-3 z-10 flex items-center pointer-events-none">
+      <ng-content select="[slot=suffix]"></ng-content>
+    </div>
   </div>
 </div>
