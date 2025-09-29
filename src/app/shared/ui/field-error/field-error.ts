@@ -1,5 +1,6 @@
-import { Component, input, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { merge, Subscription } from 'rxjs';
 
 // Default error messages in Spanish
 const DEFAULT_ERROR_MESSAGES: Record<string, string> = {
@@ -12,26 +13,83 @@ const DEFAULT_ERROR_MESSAGES: Record<string, string> = {
   pattern: 'El formato no es válido',
 };
 
+interface ControlState {
+  invalid: boolean;
+  touched: boolean;
+  errors: ValidationErrors | null;
+}
+
 @Component({
   selector: 'app-field-error',
   templateUrl: './field-error.html',
   styleUrl: './field-error.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FieldError {
   // Input properties
   control = input<AbstractControl | null>(null);
   messages = input<Record<string, string>>({});
 
-  // Computed properties
-  private hasError = computed(() => {
-    const ctrl = this.control();
-    return ctrl && ctrl.invalid && ctrl.touched;
+  private readonly controlState = signal<ControlState>({
+    invalid: false,
+    touched: false,
+    errors: null,
   });
 
-  private currentErrors = computed(() => {
-    const ctrl = this.control();
-    return ctrl?.errors || null;
+  constructor() {
+    effect(onCleanup => {
+      const ctrl = this.control();
+      let subscription: Subscription | null = null;
+      let originalMarkAsTouched: AbstractControl['markAsTouched'] | null = null;
+      let originalMarkAsUntouched: AbstractControl['markAsUntouched'] | null = null;
+
+      const updateState = () => {
+        this.controlState.set({
+          invalid: !!ctrl?.invalid,
+          touched: !!ctrl?.touched,
+          errors: ctrl?.errors ?? null,
+        });
+      };
+
+      updateState();
+
+      if (ctrl) {
+        subscription = merge(ctrl.statusChanges, ctrl.valueChanges).subscribe(() => updateState());
+
+        originalMarkAsTouched = ctrl.markAsTouched.bind(ctrl);
+        ctrl.markAsTouched = (...args) => {
+          originalMarkAsTouched?.(...args);
+          updateState();
+        };
+
+        if (ctrl.markAsUntouched) {
+          originalMarkAsUntouched = ctrl.markAsUntouched.bind(ctrl);
+          ctrl.markAsUntouched = (...args) => {
+            originalMarkAsUntouched?.(...args);
+            updateState();
+          };
+        }
+      }
+
+      onCleanup(() => {
+        subscription?.unsubscribe();
+        if (ctrl && originalMarkAsTouched) {
+          ctrl.markAsTouched = originalMarkAsTouched;
+        }
+        if (ctrl && originalMarkAsUntouched) {
+          ctrl.markAsUntouched = originalMarkAsUntouched;
+        }
+      });
+    });
+  }
+
+  // Computed properties
+  private hasError = computed(() => {
+    const { invalid, touched } = this.controlState();
+    return invalid && touched;
   });
+
+  private currentErrors = computed(() => this.controlState().errors);
 
   errorMessage = computed(() => {
     if (!this.hasError()) {
