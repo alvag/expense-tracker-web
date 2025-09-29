@@ -354,7 +354,7 @@ Componente de inicio de sesión con validación de formulario.
 - Reactive form con validación
 - Campos: email, password, rememberMe (checkbox)
 - Botón de inicio de sesión con Google (no funcional aún)
-- Link de navegación a registro
+- Link de navegación a registro y recuperación de contraseña
 - Mensajes de error en español
 
 ### Register Component
@@ -385,6 +385,26 @@ POST /auth/register
 Body: { email, password, firstName, lastName }
 Response: { accessToken, refreshToken, expiresIn }
 ```
+
+### Forgot Password Component
+
+**Location:** `src/app/auth/forgot-password/forgot-password.ts`
+**Route:** `/auth/forgot-password`
+
+Componente de recuperación de contraseña.
+
+#### Features
+- Reactive form con validación de email
+- Campo: email
+- Link de retorno a login
+- Mensajes de error en español
+- OnPush change detection strategy
+
+#### Form Field
+- **Email**: Required, formato email válido
+
+#### API Integration (Pendiente)
+El formulario está preparado para integrarse con el endpoint de recuperación de contraseña.
 
 ---
 
