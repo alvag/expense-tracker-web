@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { IconGoogle } from '../../shared/icons/icon-google/icon-google';
-import { IconFacebook } from '../../shared/icons/icon-facebook/icon-facebook';
 import { IconEmail } from '../../shared/icons/icon-email/icon-email';
 import { IconLock } from '../../shared/icons/icon-lock/icon-lock';
 import { ButtonComponent } from '../../shared/ui/button/button';
@@ -10,7 +10,7 @@ import { FormField } from '../../shared/ui/form-field/form-field';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, IconGoogle, IconFacebook, IconEmail, IconLock, ButtonComponent, InputComponent, FormField],
+  imports: [ReactiveFormsModule, RouterLink, IconGoogle, IconEmail, IconLock, ButtonComponent, InputComponent, FormField],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

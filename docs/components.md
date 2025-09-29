@@ -284,3 +284,126 @@ Use `app-input` + `app-field-error` separately:
 - Error messages are centralized and consistent across the app
 - Each input manages its own label-input association for accessibility
 - Required asterisk (*) is auto-detected from FormControl validators - no need to pass `[required]="true"` manually
+
+---
+
+## Custom Validators
+
+### Password Strength Validator
+
+**Location:** `src/app/shared/validators/password.validator.ts`
+**Function:** `passwordStrengthValidator()`
+
+Valida que la contraseña cumpla con los requisitos del API de autenticación.
+
+#### Requisitos
+- Mínimo 8 caracteres
+- Al menos 1 letra mayúscula (A-Z)
+- Al menos 1 letra minúscula (a-z)
+- Al menos 1 número (0-9)
+
+#### Error Object
+Cuando la validación falla, retorna:
+```typescript
+{
+  passwordStrength: {
+    hasUpperCase: boolean,
+    hasLowerCase: boolean,
+    hasNumber: boolean,
+    hasMinLength: boolean
+  }
+}
+```
+
+#### Usage
+```typescript
+import { passwordStrengthValidator } from '@/shared/validators/password.validator';
+
+this.form = this.fb.group({
+  password: ['', [
+    Validators.required,
+    Validators.minLength(8),
+    passwordStrengthValidator()
+  ]]
+});
+```
+
+#### Error Message
+```html
+<app-form-field
+  [control]="form.get('password')"
+  [errorMessages]="{
+    passwordStrength: 'La contraseña debe contener al menos una mayúscula, una minúscula y un número'
+  }">
+  <app-input type="password" formControlName="password" />
+</app-form-field>
+```
+
+---
+
+## Auth Components
+
+### Login Component
+
+**Location:** `src/app/auth/login/login.ts`
+**Route:** `/auth/login`
+
+Componente de inicio de sesión con validación de formulario.
+
+#### Features
+- Reactive form con validación
+- Campos: email, password, rememberMe (checkbox)
+- Botón de inicio de sesión con Google (no funcional aún)
+- Link de navegación a registro
+- Mensajes de error en español
+
+### Register Component
+
+**Location:** `src/app/auth/register/register.ts`
+**Route:** `/auth/register`
+
+Componente de registro de usuario que cumple con los requisitos del API.
+
+#### Features
+- Reactive form con validaciones del API
+- Campos: firstName, lastName, email, password
+- Validación personalizada de contraseña con `passwordStrengthValidator()`
+- Botón de registro con Google (no funcional aún)
+- Link de navegación a login
+- Mensajes de error en español
+
+#### Form Fields
+- **First Name**: Required, max 100 caracteres
+- **Last Name**: Required, max 100 caracteres
+- **Email**: Required, formato email válido
+- **Password**: Required, min 8 caracteres, validación de fortaleza (mayúscula, minúscula, número)
+
+#### API Integration (Pendiente)
+El formulario está preparado para integrarse con el endpoint:
+```
+POST /auth/register
+Body: { email, password, firstName, lastName }
+Response: { accessToken, refreshToken, expiresIn }
+```
+
+---
+
+## Icons
+
+### Available Icons
+- `icon-email` - Email/at symbol
+- `icon-lock` - Padlock
+- `icon-lock-closed` - Closed padlock
+- `icon-user` - User profile
+- `icon-google` - Google logo
+- `icon-money-circle` - Money/dollar symbol
+- `icon-check` - Checkmark
+- `icon-chart-bar` - Bar chart
+
+### Icon Usage
+```html
+<icon-email class="h-5 w-5 text-slate-400" />
+<icon-user [class]="'h-6 w-6 text-blue-600'" />
+```
+
+All icons accept a `class` input for styling (default: `'w-6 h-6'`)

@@ -58,24 +58,18 @@
       </div>
     </div>
 
-    <!-- Social Login Buttons -->
-    <div class="grid grid-cols-2 gap-3">
-      <app-button type="button" variant="outline" [fullWidth]="true">
-        <icon-google [class]="'w-5 h-5 mr-2'" />
-        Google
-      </app-button>
-      <app-button type="button" variant="outline" [fullWidth]="true">
-        <icon-facebook [class]="'w-5 h-5 mr-2 text-blue-600'" />
-        Facebook
-      </app-button>
-    </div>
+    <!-- Social Login Button -->
+    <app-button type="button" variant="outline" [fullWidth]="true">
+      <icon-google [class]="'w-5 h-5 mr-2'" />
+      Google
+    </app-button>
   </form>
 
   <!-- Sign up link -->
   <div class="text-center">
     <p class="text-sm text-slate-600">
       ¿No tienes una cuenta?
-      <a href="#" class="font-medium text-blue-600 hover:text-blue-500 transition-colors"> Regístrate aquí </a>
+      <a routerLink="/auth/register" class="font-medium text-blue-600 hover:text-blue-500 transition-colors"> Regístrate aquí </a>
     </p>
   </div>
 </div>

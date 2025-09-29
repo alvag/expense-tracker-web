@@ -1,0 +1,90 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="text-center space-y-2">
+    <h2 class="text-3xl font-bold text-slate-800">¡Crea tu cuenta!</h2>
+    <p class="text-slate-600">Comienza a gestionar tus finanzas de forma inteligente</p>
+  </div>
+
+  <!-- Register Form -->
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5">
+    <!-- First Name -->
+    <app-form-field
+      [control]="registerForm.get('firstName')"
+      [errorMessages]="{
+        required: 'El nombre es obligatorio',
+        maxlength: 'El nombre no puede exceder los 100 caracteres',
+      }"
+    >
+      <app-input label="Nombre" type="text" fieldId="firstName" placeholder="Juan" formControlName="firstName">
+        <icon-user slot="prefix" class="h-5 w-5 text-slate-400" />
+      </app-input>
+    </app-form-field>
+
+    <!-- Last Name -->
+    <app-form-field
+      [control]="registerForm.get('lastName')"
+      [errorMessages]="{
+        required: 'El apellido es obligatorio',
+        maxlength: 'El apellido no puede exceder los 100 caracteres',
+      }"
+    >
+      <app-input label="Apellido" type="text" fieldId="lastName" placeholder="Pérez" formControlName="lastName">
+        <icon-user slot="prefix" class="h-5 w-5 text-slate-400" />
+      </app-input>
+    </app-form-field>
+
+    <!-- Email -->
+    <app-form-field
+      [control]="registerForm.get('email')"
+      [errorMessages]="{
+        required: 'El correo electrónico es obligatorio',
+        email: 'Por favor ingresa un correo electrónico válido',
+      }"
+    >
+      <app-input label="Correo electrónico" type="email" fieldId="email" placeholder="tu@email.com" formControlName="email">
+        <icon-email slot="prefix" class="h-5 w-5 text-slate-400" />
+      </app-input>
+    </app-form-field>
+
+    <!-- Password -->
+    <app-form-field
+      [control]="registerForm.get('password')"
+      [errorMessages]="{
+        required: 'La contraseña es obligatoria',
+        minlength: 'La contraseña debe tener al menos 8 caracteres',
+        passwordStrength: 'La contraseña debe contener al menos una mayúscula, una minúscula y un número',
+      }"
+    >
+      <app-input label="Contraseña" type="password" fieldId="password" placeholder="••••••••" formControlName="password">
+        <icon-lock slot="prefix" class="h-5 w-5 text-slate-400" />
+      </app-input>
+    </app-form-field>
+
+    <!-- Register Button -->
+    <app-button type="submit" variant="gradient" [fullWidth]="true" [disabled]="registerForm.invalid"> Crear cuenta </app-button>
+
+    <!-- Divider -->
+    <div class="relative">
+      <div class="absolute inset-0 flex items-center">
+        <div class="w-full border-t border-slate-300"></div>
+      </div>
+      <div class="relative flex justify-center text-sm">
+        <span class="px-2 bg-white text-slate-500">o regístrate con</span>
+      </div>
+    </div>
+
+    <!-- Google Registration Button -->
+    <app-button type="button" variant="outline" [fullWidth]="true">
+      <icon-google [class]="'w-5 h-5 mr-2'" />
+      Google
+    </app-button>
+  </form>
+
+  <!-- Sign in link -->
+  <div class="text-center">
+    <p class="text-sm text-slate-600">
+      ¿Ya tienes una cuenta?
+      <a routerLink="/auth/login" class="font-medium text-blue-600 hover:text-blue-500 transition-colors"> Inicia sesión aquí </a>
+    </p>
+  </div>
+</div>
