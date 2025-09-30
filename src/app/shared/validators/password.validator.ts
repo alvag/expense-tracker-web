@@ -36,3 +36,35 @@ export function passwordStrengthValidator(): ValidatorFn {
     return null;
   };
 }
+
+/**
+ * Cross-field validator que asegura que dos controles tengan el mismo valor.
+ * Útil para confirmar contraseñas.
+ */
+export function passwordsMatchValidator(passwordKey: string, confirmPasswordKey: string): ValidatorFn {
+  return (formGroup: AbstractControl): ValidationErrors | null => {
+    const passwordControl = formGroup.get(passwordKey);
+    const confirmControl = formGroup.get(confirmPasswordKey);
+
+    if (!passwordControl || !confirmControl) {
+      return null;
+    }
+
+    const password = passwordControl.value;
+    const confirmPassword = confirmControl.value;
+    const mismatch = password && confirmPassword ? password !== confirmPassword : false;
+    const existingErrors = confirmControl.errors ?? {};
+
+    if (mismatch) {
+      confirmControl.setErrors({ ...existingErrors, passwordMismatch: true });
+      return { passwordMismatch: true };
+    }
+
+    if (existingErrors['passwordMismatch']) {
+      delete existingErrors['passwordMismatch'];
+      confirmControl.setErrors(Object.keys(existingErrors).length ? existingErrors : null);
+    }
+
+    return null;
+  };
+}

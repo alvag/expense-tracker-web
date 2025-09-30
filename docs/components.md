@@ -339,6 +339,49 @@ this.form = this.fb.group({
 </app-form-field>
 ```
 
+### Password Match Validator
+
+**Location:** `src/app/shared/validators/password.validator.ts`
+**Function:** `passwordsMatchValidator(passwordKey: string, confirmPasswordKey: string)`
+
+Cross-field validator que asegura que dos controles tengan el mismo valor. Útil para confirmar contraseñas.
+
+#### Parameters
+- `passwordKey`: nombre del campo de contraseña
+- `confirmPasswordKey`: nombre del campo de confirmación de contraseña
+
+#### Error Object
+Cuando las contraseñas no coinciden, establece el error en el control de confirmación:
+```typescript
+{
+  passwordMismatch: true
+}
+```
+
+#### Usage
+```typescript
+import { passwordsMatchValidator } from '@/shared/validators/password.validator';
+
+this.form = this.fb.group(
+  {
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    confirmPassword: ['', [Validators.required]]
+  },
+  { validators: passwordsMatchValidator('password', 'confirmPassword') }
+);
+```
+
+#### Error Message
+```html
+<app-form-field
+  [control]="form.get('confirmPassword')"
+  [errorMessages]="{
+    passwordMismatch: 'Las contraseñas no coinciden'
+  }">
+  <app-input type="password" formControlName="confirmPassword" />
+</app-form-field>
+```
+
 ---
 
 ## Auth Components
@@ -405,6 +448,40 @@ Componente de recuperación de contraseña.
 
 #### API Integration (Pendiente)
 El formulario está preparado para integrarse con el endpoint de recuperación de contraseña.
+
+### Reset Password Component
+
+**Location:** `src/app/auth/reset-password/reset-password.ts`
+**Route:** `/auth/reset-password?token=<token>`
+
+Componente para establecer una nueva contraseña usando un token de recuperación.
+
+#### Features
+- Reactive form con validación de contraseñas
+- Campos: password, confirmPassword
+- Validación de fortaleza de contraseña con `passwordStrengthValidator()`
+- Validación de coincidencia de contraseñas con `passwordsMatchValidator()`
+- Redirección automática a login si no hay token
+- OnPush change detection strategy
+- Signals para manejo de query params
+
+#### Form Fields
+- **Password**: Required, min 8 caracteres, validación de fortaleza (mayúscula, minúscula, número)
+- **Confirm Password**: Required, debe coincidir con password
+
+#### Query Parameters
+- **token**: Required - Token de recuperación enviado por email
+
+#### Behavior
+- Si no se proporciona un token en la URL, redirige automáticamente a `/auth/login`
+- Valida que ambas contraseñas coincidan antes de permitir el envío
+
+#### API Integration (Pendiente)
+El formulario está preparado para integrarse con el endpoint de reset de contraseña:
+```
+POST /auth/reset-password
+Body: { token, password }
+```
 
 ---
 
