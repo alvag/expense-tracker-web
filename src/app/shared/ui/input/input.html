@@ -18,7 +18,7 @@
 
     <!-- Input element -->
     <input
-      [type]="type()"
+      [type]="inputType()"
       [attr.inputmode]="inputMode() || undefined"
       [placeholder]="placeholder()"
       [disabled]="disabled()"
@@ -42,8 +42,19 @@
       [class]="inputClasses()"
     />
 
-    <!-- Suffix content projection -->
+    <!-- Suffix content projection & password toggle -->
     <div class="absolute right-3 z-10 flex items-center pointer-events-none">
+      @if (isPasswordType()) {
+        <button
+          type="button"
+          (click)="togglePasswordVisibility()"
+          class="pointer-events-auto p-1 text-slate-500 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+          [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        >
+          <mat-icon class="!text-[20px] cursor-pointer" [fontIcon]="showPassword() ? 'visibility_off' : 'visibility'"></mat-icon>
+          <span class="sr-only">{{ showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña' }}</span>
+        </button>
+      }
       <ng-content select="[slot=suffix]"></ng-content>
     </div>
   </div>

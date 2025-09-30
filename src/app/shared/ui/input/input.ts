@@ -1,12 +1,14 @@
-import { Component, input, output, signal, computed, inject, DestroyRef, OnInit } from '@angular/core';
+import { Component, input, output, signal, computed, inject, DestroyRef, OnInit, effect } from '@angular/core';
 import { ControlValueAccessor, FormControl, NgControl } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatIconModule } from '@angular/material/icon';
 
 export type InputType = 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search';
 export type InputMode = 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
 
 @Component({
   selector: 'app-input',
+  imports: [MatIconModule],
   templateUrl: './input.html',
   styleUrl: './input.scss',
 })
@@ -47,11 +49,20 @@ export class InputComponent implements ControlValueAccessor, OnInit {
   private _touched = signal<boolean>(false);
   private _focused = signal<boolean>(false);
   private _controlInvalid = signal<boolean>(false);
+  private _showPassword = signal<boolean>(false);
 
   // Computed properties
   value = computed(() => this._value());
   touched = computed(() => this._touched());
   focused = computed(() => this._focused());
+  showPassword = computed(() => this._showPassword());
+  isPasswordType = computed(() => this.type() === 'password');
+  inputType = computed(() => {
+    if (this.isPasswordType() && this._showPassword()) {
+      return 'text';
+    }
+    return this.type();
+  });
 
   // Check if field is required (from control validators or input prop)
   isRequired = computed(() => {
@@ -78,7 +89,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
 
   // Simple prefix/suffix detection (always true for now since we're using slots)
   hasPrefix = computed(() => true);
-  hasSuffix = computed(() => false);
+  hasSuffix = computed(() => this.isPasswordType());
 
   inputClasses = computed(() => {
     const classes = [
@@ -115,6 +126,12 @@ export class InputComponent implements ControlValueAccessor, OnInit {
     if (this.ngControl) {
       this.ngControl.valueAccessor = this;
     }
+
+    effect(() => {
+      if (!this.isPasswordType() && this._showPassword()) {
+        this._showPassword.set(false);
+      }
+    });
 
     // Subscribe to form control value changes
     this.formControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(value => {
@@ -184,5 +201,13 @@ export class InputComponent implements ControlValueAccessor, OnInit {
   onInputFocus(): void {
     this._focused.set(true);
     this.inputFocus.emit();
+  }
+
+  togglePasswordVisibility(): void {
+    if (!this.isPasswordType()) {
+      return;
+    }
+
+    this._showPassword.update(value => !value);
   }
 }

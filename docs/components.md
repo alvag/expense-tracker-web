@@ -44,6 +44,7 @@ Reusable input component with Control Value Accessor for Angular reactive forms.
 ### Features
 - Complete Control Value Accessor implementation for seamless form integration
 - **Built-in label with automatic `for` attribute association** (label renders inside component)
+- **Password visibility toggle** - Built-in show/hide button for password inputs
 - Content projection for prefix and suffix elements using `[slot="prefix"]` and `[slot="suffix"]`
 - Signal-based reactive state management with Angular 20 modern patterns
 - Comprehensive input attributes support (type, inputmode, validation, accessibility)
@@ -79,6 +80,9 @@ Reusable input component with Control Value Accessor for Angular reactive forms.
 - `focused()`: whether input is currently focused
 - `isRequired()`: whether field is required (from validator or input prop)
 - `hasPrefix()`, `hasSuffix()`: content projection detection
+- `showPassword()`: whether password is currently visible (password type only)
+- `isPasswordType()`: whether input type is 'password'
+- `inputType()`: actual input type (switches between 'password' and 'text' for toggle)
 
 ### Usage Examples
 
@@ -118,7 +122,26 @@ Reusable input component with Control Value Accessor for Angular reactive forms.
   type="text"
   [required]="true">
 </app-input>
+
+<!-- Password input with visibility toggle (automatic) -->
+<app-input
+  label="Contraseña"
+  type="password"
+  fieldId="password"
+  placeholder="••••••••"
+  formControlName="password">
+  <icon-lock slot="prefix" class="h-5 w-5 text-slate-400" />
+</app-input>
 ```
+
+### Password Visibility Toggle
+
+When `type="password"` is set, the input automatically displays a visibility toggle button:
+- **Show icon** (`visibility`): Displays when password is hidden
+- **Hide icon** (`visibility_off`): Displays when password is visible
+- **Accessibility**: Includes aria-label and sr-only text for screen readers
+- **Auto-hide**: Toggle automatically hidden for non-password input types
+- **Material Icon**: Uses Angular Material icons for consistent design
 
 ### Form Integration
 ```typescript
