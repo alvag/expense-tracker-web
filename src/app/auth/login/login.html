@@ -5,13 +5,6 @@
     <p class="text-slate-600">Ingresa a tu cuenta para continuar</p>
   </div>
 
-  <!-- Success Message -->
-  @if (successMessage()) {
-    <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
-      <p class="text-sm">{{ successMessage() }}</p>
-    </div>
-  }
-
   <!-- Error Message -->
   @if (errorMessage()) {
     <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">

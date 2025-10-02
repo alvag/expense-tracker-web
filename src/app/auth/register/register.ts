@@ -1,16 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { IconEmail } from '../../shared/icons/icon-email/icon-email';
-import { IconLock } from '../../shared/icons/icon-lock/icon-lock';
-import { IconUser } from '../../shared/icons/icon-user/icon-user';
-import { IconGoogle } from '../../shared/icons/icon-google/icon-google';
-import { ButtonComponent } from '../../shared/ui/button/button';
-import { InputComponent } from '../../shared/ui/input/input';
-import { FormField } from '../../shared/ui/form-field/form-field';
-import { passwordStrengthValidator } from '../../shared/validators/password.validator';
-import { AuthService } from '../../core/services/auth.service';
-import { RegisterRequest } from '../../core/models/auth.types';
+import { RouterLink } from '@angular/router';
+import { IconEmail, IconLock, IconUser, IconGoogle } from '@shared/icons';
+import { ButtonComponent, InputComponent, FormField } from '@shared/ui';
+import { passwordStrengthValidator, emailValidator } from '@shared/validators';
+import { AuthService } from '@core/services/auth.service';
+import { RegisterRequest } from '@core/models';
 
 @Component({
   selector: 'app-register',
@@ -21,7 +16,6 @@ import { RegisterRequest } from '../../core/models/auth.types';
 export class Register {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
 
   registerForm: FormGroup;
   isLoading = signal(false);
@@ -32,7 +26,7 @@ export class Register {
     this.registerForm = this.fb.group({
       firstName: ['', [Validators.required, Validators.maxLength(100)]],
       lastName: ['', [Validators.required, Validators.maxLength(100)]],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required, emailValidator()]],
       password: ['', [Validators.required, Validators.minLength(8), passwordStrengthValidator()]],
     });
   }
@@ -50,17 +44,12 @@ export class Register {
     const registerData: RegisterRequest = this.registerForm.value;
 
     this.authService.register(registerData).subscribe({
-      next: response => {
+      next: () => {
         this.isLoading.set(false);
-        this.successMessage.set(response.data.message);
+        this.successMessage.set('Registro exitoso. Por favor revisa tu correo para verificar tu cuenta.');
 
-        // Show success message and redirect to login or info page
-        // User needs to check their email for verification
-        setTimeout(() => {
-          this.router.navigate(['/auth/login'], {
-            queryParams: { registered: 'true', email: response.data.email },
-          });
-        }, 2000);
+        // Reset form after successful registration
+        this.registerForm.reset();
       },
       error: error => {
         this.isLoading.set(false);

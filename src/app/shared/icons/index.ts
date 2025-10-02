@@ -1,0 +1,9 @@
+export { IconEmail } from './icon-email/icon-email';
+export { IconLock } from './icon-lock/icon-lock';
+export { IconLockClosed } from './icon-lock-closed/icon-lock-closed';
+export { IconUser } from './icon-user/icon-user';
+export { IconGoogle } from './icon-google/icon-google';
+export { IconFacebook } from './icon-facebook/icon-facebook';
+export { IconMoneyCircle } from './icon-money-circle/icon-money-circle';
+export { IconCheck } from './icon-check/icon-check';
+export { IconChartBar } from './icon-chart-bar/icon-chart-bar';

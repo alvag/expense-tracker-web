@@ -1,14 +1,10 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IconGoogle } from '../../shared/icons/icon-google/icon-google';
-import { IconEmail } from '../../shared/icons/icon-email/icon-email';
-import { IconLock } from '../../shared/icons/icon-lock/icon-lock';
-import { ButtonComponent } from '../../shared/ui/button/button';
-import { InputComponent } from '../../shared/ui/input/input';
-import { FormField } from '../../shared/ui/form-field/form-field';
-import { AuthService } from '../../core/services/auth.service';
-import { LoginRequest } from '../../core/models/auth.types';
+import { Router, RouterLink } from '@angular/router';
+import { IconGoogle, IconEmail, IconLock } from '@shared/icons';
+import { ButtonComponent, InputComponent, FormField } from '@shared/ui';
+import { AuthService } from '@core/services/auth.service';
+import { LoginRequest } from '@core/models';
 
 @Component({
   selector: 'app-login',
@@ -16,36 +12,20 @@ import { LoginRequest } from '../../core/models/auth.types';
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
-export class Login implements OnInit {
+export class Login {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
 
   loginForm: FormGroup;
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
-  successMessage = signal<string | null>(null);
 
   constructor() {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       rememberMe: [false],
-    });
-  }
-
-  ngOnInit(): void {
-    // Check if user just registered
-    this.route.queryParams.subscribe(params => {
-      if (params['registered'] === 'true') {
-        this.successMessage.set('Registro exitoso. Por favor revisa tu correo para verificar tu cuenta.');
-
-        // Pre-fill email if provided
-        if (params['email']) {
-          this.loginForm.patchValue({ email: params['email'] });
-        }
-      }
     });
   }
 

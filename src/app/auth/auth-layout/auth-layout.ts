@@ -1,9 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { IconMoneyCircle } from '../../shared/icons/icon-money-circle/icon-money-circle';
-import { IconCheck } from '../../shared/icons/icon-check/icon-check';
-import { IconChartBar } from '../../shared/icons/icon-chart-bar/icon-chart-bar';
-import { IconLock } from '../../shared/icons/icon-lock/icon-lock';
+import { IconMoneyCircle, IconCheck, IconChartBar, IconLock } from '@shared/icons';
 
 @Component({
   selector: 'app-auth-layout',

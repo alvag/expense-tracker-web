@@ -62,9 +62,15 @@ Angular 20 with standalone components, zoneless change detection, and signal-bas
 ```
 src/app/
 ├── auth/              # Authentication features
+├── core/
+│   ├── models/       # Data models & types (with barrel export)
+│   ├── services/     # Core services
+│   ├── guards/       # Route guards
+│   └── interceptors/ # HTTP interceptors
 ├── shared/
-│   ├── ui/           # Reusable UI components
-│   └── icons/        # Custom SVG icon components
+│   ├── ui/           # Reusable UI components (with barrel export)
+│   ├── icons/        # Custom SVG icon components (with barrel export)
+│   └── validators/   # Custom form validators (with barrel export)
 ├── app.ts            # Root component
 ├── app.config.ts     # App configuration
 └── app.routes.ts     # Route definitions
@@ -107,6 +113,19 @@ src/app/
 - ✅ Prioritize Material icons with `mat-icon`
 - ⚠️ Only create custom SVG components if Material icon unavailable
 
+### Imports
+- ✅ Use TypeScript path aliases for cleaner imports:
+  - `@shared/*` → `src/app/shared/*`
+  - `@core/*` → `src/app/core/*`
+  - `@auth/*` → `src/app/auth/*`
+  - `@app/*` → `src/app/*`
+- ✅ Use barrel files (index.ts) for grouped exports:
+  - `@shared/icons` → all icon components
+  - `@shared/ui` → all UI components
+  - `@shared/validators` → all validators
+  - `@core/models` → all data models and types
+- ❌ Avoid relative imports (`../../`) - use path aliases instead
+
 ---
 
 ## Documentation Maintenance
@@ -125,6 +144,16 @@ src/app/
 ---
 
 ## Quick Component Examples
+
+### Import Example
+```typescript
+// Using path aliases and barrel files
+import { IconEmail, IconLock } from '@shared/icons';
+import { ButtonComponent, InputComponent, FormField } from '@shared/ui';
+import { emailValidator, passwordStrengthValidator } from '@shared/validators';
+import { AuthService } from '@core/services/auth.service';
+import { LoginRequest, LoginResponse } from '@core/models';
+```
 
 ### Button
 ```html
@@ -165,3 +194,4 @@ src/app/
 - NEVER create files unless absolutely necessary
 - ALWAYS prefer editing existing files
 - NEVER proactively create documentation files unless explicitly requested
+- usa archivos de barril cuando consideres necesario

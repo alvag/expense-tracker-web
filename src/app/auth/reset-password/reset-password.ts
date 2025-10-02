@@ -2,11 +2,9 @@ import { ChangeDetectionStrategy, Component, effect, computed, inject } from '@a
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ButtonComponent } from '../../shared/ui/button/button';
-import { FormField } from '../../shared/ui/form-field/form-field';
-import { InputComponent } from '../../shared/ui/input/input';
-import { IconLock } from '../../shared/icons/icon-lock/icon-lock';
-import { passwordStrengthValidator, passwordsMatchValidator } from '../../shared/validators/password.validator';
+import { ButtonComponent, FormField, InputComponent } from '@shared/ui';
+import { IconLock } from '@shared/icons';
+import { passwordStrengthValidator, passwordsMatchValidator } from '@shared/validators';
 
 @Component({
   selector: 'app-reset-password',

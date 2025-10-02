@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
-import { FieldError } from '../field-error/field-error';
+import { FieldError } from '@shared/ui';
 
 @Component({
   selector: 'app-form-field',

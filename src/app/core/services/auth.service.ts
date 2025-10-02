@@ -15,14 +15,18 @@ import {
   RefreshTokenResponse,
   AuthTokens,
   ApiResponse,
-} from '../models/auth.types';
+} from '@core/models';
+
+interface JwtPayload extends Record<string, unknown> {
+  exp?: number;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private http = inject(HttpClient);
-  private router = inject(Router);
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
 
   private readonly ACCESS_TOKEN_KEY = 'accessToken';
   private readonly REFRESH_TOKEN_KEY = 'refreshToken';
@@ -188,7 +192,7 @@ export class AuthService {
    * Decode JWT token payload (without verification)
    * For client-side user info only - server still validates
    */
-  decodeToken(token: string): Record<string, unknown> | null {
+  decodeToken(token: string): JwtPayload | null {
     try {
       const base64Url = token.split('.')[1];
       const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -198,7 +202,12 @@ export class AuthService {
           .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
           .join('')
       );
-      return JSON.parse(jsonPayload);
+      const parsed = JSON.parse(jsonPayload) as unknown;
+      if (!parsed || typeof parsed !== 'object') {
+        return null;
+      }
+
+      return parsed as JwtPayload;
     } catch (error) {
       console.error('Error decoding token:', error);
       return null;
@@ -212,9 +221,14 @@ export class AuthService {
     if (!token) return true;
 
     const decoded = this.decodeToken(token);
-    if (!decoded || !decoded.exp) return true;
+    if (!decoded) return true;
 
-    const expirationTime = decoded.exp * 1000; // Convert to milliseconds
+    const { exp } = decoded;
+    if (typeof exp !== 'number') {
+      return true;
+    }
+
+    const expirationTime = exp * 1000; // Convert to milliseconds
     return Date.now() >= expirationTime;
   }
 }

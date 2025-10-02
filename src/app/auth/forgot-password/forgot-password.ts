@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IconEmail } from '../../shared/icons/icon-email/icon-email';
-import { ButtonComponent } from '../../shared/ui/button/button';
-import { FormField } from '../../shared/ui/form-field/form-field';
-import { InputComponent } from '../../shared/ui/input/input';
+import { IconEmail } from '@shared/icons';
+import { ButtonComponent, FormField, InputComponent } from '@shared/ui';
 
 @Component({
   selector: 'app-forgot-password',
