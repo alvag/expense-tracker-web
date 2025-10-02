@@ -1,0 +1,25 @@
+<label
+  class="flex gap-3 select-none"
+  [class.cursor-pointer]="!disabledState()"
+  [class.cursor-not-allowed]="disabledState()"
+  [class.items-start]="!!description()"
+  [class.items-center]="!description()"
+>
+  <input
+    [id]="inputId()"
+    type="checkbox"
+    [checked]="checked()"
+    [disabled]="disabledState()"
+    (change)="onInputChange($event)"
+    (blur)="onInputBlur()"
+    [attr.aria-describedby]="describedBy()"
+    class="h-4 w-4 text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500/50 border-slate-300 rounded transition-colors"
+    [class.mt-1]="!!description()"
+  />
+  <span class="flex flex-col">
+    <span class="text-sm font-medium text-slate-700">{{ label() }}</span>
+    @if (description()) {
+      <span class="text-xs text-slate-500" [id]="descriptionId()">{{ description() }}</span>
+    }
+  </span>
+</label>
