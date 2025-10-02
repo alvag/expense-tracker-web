@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-verify-email',
@@ -10,6 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 export class VerifyEmail implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private authService = inject(AuthService);
 
   verifying = signal(true);
   success = signal(false);
@@ -19,7 +21,8 @@ export class VerifyEmail implements OnInit {
     const token = this.route.snapshot.queryParamMap.get('token');
 
     if (!token) {
-      this.router.navigate(['/auth/login']);
+      this.error.set('No se proporcionó un token de verificación');
+      this.verifying.set(false);
       return;
     }
 
@@ -27,20 +30,37 @@ export class VerifyEmail implements OnInit {
   }
 
   private verifyEmail(token: string): void {
-    // TODO: Llamar al servicio de autenticación para verificar el token
-    console.log('Verifying email with token:', token);
+    this.authService.verifyEmail(token).subscribe({
+      next: () => {
+        this.verifying.set(false);
+        this.success.set(true);
 
-    // Simulación - reemplazar con llamada real al API
-    setTimeout(() => {
-      this.verifying.set(false);
-      this.success.set(true);
+        // Tokens are automatically saved by AuthService
+        // Redirect to dashboard after 2 seconds
+        setTimeout(() => {
+          this.router.navigate(['/dashboard']);
+        }, 2000);
+      },
+      error: error => {
+        this.verifying.set(false);
+        this.success.set(false);
 
-      // Redirigir al dashboard después de 2 segundos
-      setTimeout(() => {
-        this.router.navigate(['/dashboard']);
-      }, 2000);
-
-      // this.error.set('Error message if verification fails');
-    }, 2000);
+        // Handle different error types
+        if (error.error?.message) {
+          const message = error.error.message;
+          if (Array.isArray(message)) {
+            this.error.set(message.join('. '));
+          } else {
+            this.error.set(message);
+          }
+        } else if (error.status === 400) {
+          this.error.set('El token de verificación es inválido o ha expirado. Por favor, solicita un nuevo correo de verificación.');
+        } else if (error.status === 0) {
+          this.error.set('No se pudo conectar con el servidor. Verifica tu conexión.');
+        } else {
+          this.error.set('Ocurrió un error al verificar tu correo. Intenta nuevamente.');
+        }
+      },
+    });
   }
 }

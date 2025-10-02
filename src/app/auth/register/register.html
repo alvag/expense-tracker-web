@@ -5,6 +5,20 @@
     <p class="text-slate-600">Comienza a gestionar tus finanzas de forma inteligente</p>
   </div>
 
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
+      <p class="text-sm">{{ successMessage() }}</p>
+    </div>
+  }
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+      <p class="text-sm">{{ errorMessage() }}</p>
+    </div>
+  }
+
   <!-- Register Form -->
   <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5">
     <!-- First Name -->
@@ -61,7 +75,13 @@
     </app-form-field>
 
     <!-- Register Button -->
-    <app-button type="submit" variant="gradient" [fullWidth]="true" [disabled]="registerForm.invalid"> Crear cuenta </app-button>
+    <app-button type="submit" variant="gradient" [fullWidth]="true" [disabled]="registerForm.invalid || isLoading()">
+      @if (isLoading()) {
+        Registrando...
+      } @else {
+        Crear cuenta
+      }
+    </app-button>
 
     <!-- Divider -->
     <div class="relative">

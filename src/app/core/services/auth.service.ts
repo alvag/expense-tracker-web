@@ -1,0 +1,220 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { Observable, tap, catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import {
+  RegisterRequest,
+  LoginRequest,
+  VerifyEmailRequest,
+  RefreshTokenRequest,
+  ChangePasswordRequest,
+  RegisterResponse,
+  LoginResponse,
+  VerifyEmailResponse,
+  RefreshTokenResponse,
+  AuthTokens,
+  ApiResponse,
+} from '../models/auth.types';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
+  private readonly ACCESS_TOKEN_KEY = 'accessToken';
+  private readonly REFRESH_TOKEN_KEY = 'refreshToken';
+  private readonly API_URL = environment.apiUrl;
+
+  // Signal to track authentication state
+  isAuthenticated = signal<boolean>(this.hasValidToken());
+
+  /**
+   * Register a new user account
+   * Creates inactive user and sends verification email
+   */
+  register(data: RegisterRequest): Observable<ApiResponse<RegisterResponse>> {
+    return this.http.post<ApiResponse<RegisterResponse>>(`${this.API_URL}/auth/register`, data).pipe(
+      catchError(error => {
+        console.error('Registration error:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Verify email address with token from email
+   * Activates account and returns JWT tokens
+   */
+  verifyEmail(token: string): Observable<ApiResponse<VerifyEmailResponse>> {
+    const data: VerifyEmailRequest = { token };
+    return this.http.post<ApiResponse<VerifyEmailResponse>>(`${this.API_URL}/auth/verify-email`, data).pipe(
+      tap(response => {
+        this.saveTokens(response.data);
+        this.isAuthenticated.set(true);
+      }),
+      catchError(error => {
+        console.error('Email verification error:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Login with email and password
+   * Requires verified email address
+   */
+  login(data: LoginRequest): Observable<ApiResponse<LoginResponse>> {
+    return this.http.post<ApiResponse<LoginResponse>>(`${this.API_URL}/auth/login`, data).pipe(
+      tap(response => {
+        this.saveTokens(response.data);
+        this.isAuthenticated.set(true);
+      }),
+      catchError(error => {
+        console.error('Login error:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Refresh access token using refresh token
+   * Returns new access and refresh tokens (token rotation)
+   */
+  refreshToken(): Observable<ApiResponse<RefreshTokenResponse>> {
+    const refreshToken = this.getRefreshToken();
+    if (!refreshToken) {
+      return throwError(() => new Error('No refresh token available'));
+    }
+
+    const data: RefreshTokenRequest = { refreshToken };
+    return this.http.post<ApiResponse<RefreshTokenResponse>>(`${this.API_URL}/auth/refresh`, data).pipe(
+      tap(response => {
+        this.saveTokens(response.data);
+      }),
+      catchError(error => {
+        console.error('Token refresh error:', error);
+        this.clearTokens();
+        this.isAuthenticated.set(false);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Logout current user
+   * Revokes refresh token on server
+   */
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.API_URL}/auth/logout`, {}).pipe(
+      tap(() => {
+        this.clearTokens();
+        this.isAuthenticated.set(false);
+        this.router.navigate(['/auth/login']);
+      }),
+      catchError(error => {
+        // Even if server request fails, clear local tokens
+        this.clearTokens();
+        this.isAuthenticated.set(false);
+        this.router.navigate(['/auth/login']);
+        console.error('Logout error:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Change current user's password
+   * Revokes all refresh tokens on success
+   */
+  changePassword(data: ChangePasswordRequest): Observable<void> {
+    return this.http.patch<void>(`${this.API_URL}/auth/change-password`, data).pipe(
+      tap(() => {
+        // Password changed successfully, tokens are revoked
+        this.clearTokens();
+        this.isAuthenticated.set(false);
+        this.router.navigate(['/auth/login']);
+      }),
+      catchError(error => {
+        console.error('Change password error:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  // ===== Token Management =====
+
+  /**
+   * Save JWT tokens to localStorage
+   */
+  saveTokens(tokens: AuthTokens): void {
+    localStorage.setItem(this.ACCESS_TOKEN_KEY, tokens.accessToken);
+    localStorage.setItem(this.REFRESH_TOKEN_KEY, tokens.refreshToken);
+  }
+
+  /**
+   * Get access token from localStorage
+   */
+  getAccessToken(): string | null {
+    return localStorage.getItem(this.ACCESS_TOKEN_KEY);
+  }
+
+  /**
+   * Get refresh token from localStorage
+   */
+  getRefreshToken(): string | null {
+    return localStorage.getItem(this.REFRESH_TOKEN_KEY);
+  }
+
+  /**
+   * Clear all tokens from localStorage
+   */
+  clearTokens(): void {
+    localStorage.removeItem(this.ACCESS_TOKEN_KEY);
+    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
+  }
+
+  /**
+   * Check if user has a valid token
+   * Note: This only checks if token exists, not if it's expired
+   */
+  private hasValidToken(): boolean {
+    return !!this.getAccessToken();
+  }
+
+  /**
+   * Decode JWT token payload (without verification)
+   * For client-side user info only - server still validates
+   */
+  decodeToken(token: string): Record<string, unknown> | null {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error('Error decoding token:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Check if access token is expired
+   */
+  isTokenExpired(token: string | null): boolean {
+    if (!token) return true;
+
+    const decoded = this.decodeToken(token);
+    if (!decoded || !decoded.exp) return true;
+
+    const expirationTime = decoded.exp * 1000; // Convert to milliseconds
+    return Date.now() >= expirationTime;
+  }
+}
