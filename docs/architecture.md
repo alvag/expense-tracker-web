@@ -17,14 +17,15 @@ Complete architectural documentation for the Expense Tracker application.
 
 - `src/app/app.ts` - Root standalone component with signal-based state
 - `src/app/app.config.ts` - Application configuration with providers
-- `src/app/app.routes.ts` - Route configuration with auth module
+- `src/app/app.routes.ts` - Main route configuration with lazy loading
 - `src/main.ts` - Bootstrap application using `bootstrapApplication()`
 
 #### Auth Module Structure
 
 ```
 src/app/auth/
-├── auth-layout/          # Auth pages container with background
+├── auth.routes.ts       # Auth module routes (lazy loaded)
+├── auth-layout/         # Auth pages container with background
 ├── login/               # User login page
 ├── register/            # User registration with Google OAuth
 ├── forgot-password/     # Password recovery request
@@ -96,10 +97,24 @@ src/app/auth/
 
 ### Routing
 
-- Implement lazy loading for feature routes
+- Implement lazy loading for feature routes with `loadChildren`
 - Use route-based architecture with RouterOutlet
+- Organize routes by feature modules (e.g., `auth.routes.ts` for auth module)
 - Use query params for token-based flows (reset password, email verification)
 - Implement navigation guards and redirects for token validation
+
+**Route Organization Pattern:**
+```typescript
+// Main routes (app.routes.ts)
+{
+  path: 'feature',
+  loadComponent: () => import('./feature/layout').then(m => m.Layout),
+  loadChildren: () => import('./feature/feature.routes').then(m => m.featureRoutes)
+}
+
+// Feature routes (feature.routes.ts)
+export const featureRoutes: Routes = [...]
+```
 
 ---
 
