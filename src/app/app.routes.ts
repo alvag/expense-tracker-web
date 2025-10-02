@@ -22,6 +22,10 @@ export const routes: Routes = [
         loadComponent: () => import('./auth/reset-password/reset-password').then(m => m.ResetPassword),
       },
       {
+        path: 'verify-email',
+        loadComponent: () => import('./auth/verify-email/verify-email').then(m => m.VerifyEmail),
+      },
+      {
         path: '',
         redirectTo: 'login',
         pathMatch: 'full',

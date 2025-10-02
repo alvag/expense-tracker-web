@@ -17,8 +17,27 @@ Complete architectural documentation for the Expense Tracker application.
 
 - `src/app/app.ts` - Root standalone component with signal-based state
 - `src/app/app.config.ts` - Application configuration with providers
-- `src/app/app.routes.ts` - Route configuration (currently empty)
+- `src/app/app.routes.ts` - Route configuration with auth module
 - `src/main.ts` - Bootstrap application using `bootstrapApplication()`
+
+#### Auth Module Structure
+
+```
+src/app/auth/
+├── auth-layout/          # Auth pages container with background
+├── login/               # User login page
+├── register/            # User registration with Google OAuth
+├── forgot-password/     # Password recovery request
+├── reset-password/      # Password reset with token
+└── verify-email/        # Email verification with token
+```
+
+**Routes:**
+- `/auth/login` - User authentication
+- `/auth/register` - New user registration
+- `/auth/forgot-password` - Request password reset
+- `/auth/reset-password?token=xxx` - Reset password with token
+- `/auth/verify-email?token=xxx` - Verify email with token (redirects to dashboard on success)
 
 ---
 
@@ -79,6 +98,8 @@ Complete architectural documentation for the Expense Tracker application.
 
 - Implement lazy loading for feature routes
 - Use route-based architecture with RouterOutlet
+- Use query params for token-based flows (reset password, email verification)
+- Implement navigation guards and redirects for token validation
 
 ---
 
