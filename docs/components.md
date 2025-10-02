@@ -15,20 +15,50 @@ Unified button component with multiple variants for consistent styling.
 - `secondary` - Fondo gris claro para acciones secundarias (bg-slate-100)
 - `outline` - Borde con fondo blanco para acciones terciarias y botones con iconos (border border-slate-300)
 
-### Props
+### Props (Inputs)
 - `variant`: ButtonVariant (default: 'primary')
 - `size`: 'sm' | 'md' | 'lg' (default: 'md')
 - `type`: 'button' | 'submit' | 'reset' (default: 'button')
 - `disabled`: boolean (default: false)
 - `fullWidth`: boolean (default: false)
-- `buttonClick`: output event emitter
 
-### Usage
+### Outputs
+- `buttonClick`: Event emitter - emite cuando se hace click en el botón
+
+### Usage Patterns
+
+**Pattern 1: Submit button in a form (Recommended)**
 ```html
-<app-button variant="gradient" [fullWidth]="true" type="submit">
-  Texto del botón
+<form (ngSubmit)="onSubmit()">
+  <app-button type="submit" variant="gradient" [fullWidth]="true" [disabled]="form.invalid">
+    Enviar
+  </app-button>
+</form>
+```
+
+**Pattern 2: Action button with event**
+```html
+<app-button type="button" variant="outline" (buttonClick)="onAction()">
+  Acción
 </app-button>
 ```
+
+**Pattern 3: Loading state (conditional text)**
+```html
+<form (ngSubmit)="onSubmit()">
+  <app-button type="submit" [disabled]="isLoading() || form.invalid">
+    @if (isLoading()) {
+      Cargando...
+    } @else {
+      Enviar
+    }
+  </app-button>
+</form>
+```
+
+**Note:** There is no `loading` input prop. Loading states are handled by:
+1. Setting `[disabled]="isLoading()"` to prevent interaction
+2. Using `@if` control flow to change button text
 
 **Styling:** Uses Tailwind CSS classes with hover, focus, and transformation effects.
 
@@ -504,6 +534,48 @@ El formulario está preparado para integrarse con el endpoint de reset de contra
 ```
 POST /auth/reset-password
 Body: { token, password }
+```
+
+### Verify Email Component
+
+**Location:** `src/app/auth/verify-email/verify-email.ts`
+**Route:** `/auth/verify-email?token=<token>`
+
+Verifica el email del usuario mediante token y permite reenviar el correo si el token expiró.
+
+#### Features
+- Verificación automática con token del query param
+- Formulario de reenvío con `emailValidator()` personalizado
+- **Silent Success Pattern** (OWASP ASVS 2.1.10) - siempre retorna éxito para prevenir enumeración de emails
+- Rate limit: 3 solicitudes/hora por IP
+- Redirección al dashboard después de verificación (2 segundos)
+
+#### API Integration
+```typescript
+POST /auth/verify-email
+Body: { token: string }
+
+POST /auth/resend-verification-email
+Body: { email: string }
+Rate Limit: 3/hour per IP
+```
+
+#### Implementation Example
+```typescript
+// Form control con validador personalizado
+emailControl = new FormControl('', [Validators.required, emailValidator()]);
+```
+
+```html
+<app-form-field [control]="emailControl" [errorMessages]="{ email: 'Formato inválido' }">
+  <app-input type="email" [formControl]="emailControl">
+    <icon-email slot="prefix" />
+  </app-input>
+</app-form-field>
+
+<app-button (buttonClick)="resendVerificationEmail()" [disabled]="emailControl.invalid">
+  @if (resending()) { Enviando... } @else { Reenviar }
+</app-button>
 ```
 
 ---

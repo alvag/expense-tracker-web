@@ -24,6 +24,10 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+export interface ResendVerificationEmailRequest {
+  email: string;
+}
+
 // API Response Types
 export interface AuthTokens {
   accessToken: string;
@@ -41,6 +45,10 @@ export type VerifyEmailResponse = AuthTokens;
 export type LoginResponse = AuthTokens;
 
 export type RefreshTokenResponse = AuthTokens;
+
+export interface ResendVerificationEmailResponse {
+  message: string;
+}
 
 // Generic API Response Wrapper
 export interface ApiResponse<T> {

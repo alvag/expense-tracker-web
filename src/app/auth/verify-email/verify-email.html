@@ -1,4 +1,4 @@
-<div class="flex flex-col items-center justify-center min-h-[400px] text-center px-4">
+<div class="flex flex-col items-center justify-center min-h-[400px] px-4">
   @if (verifying()) {
     <div class="flex flex-col items-center gap-4">
       <div class="w-16 h-16 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
@@ -16,15 +16,82 @@
       <p class="text-sm text-slate-500 mt-2">Serás redirigido al dashboard en breve...</p>
     </div>
   } @else if (error()) {
-    <div class="flex flex-col items-center gap-4">
+    <div class="flex flex-col items-center gap-4 max-w-md">
       <div class="w-16 h-16 bg-danger-100 rounded-full flex items-center justify-center">
         <svg class="w-10 h-10 text-danger-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
       </div>
       <h2 class="text-2xl font-semibold text-slate-900">Error al Verificar</h2>
-      <p class="text-slate-600">{{ error() }}</p>
-      <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 font-medium mt-2"> Volver al inicio de sesión </a>
+      <p class="text-slate-600 text-center">{{ error() }}</p>
+
+      @if (showResendForm()) {
+        <div class="w-full mt-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+          <h3 class="text-lg font-medium text-slate-900 mb-3 text-center">Reenviar correo de verificación</h3>
+
+          @if (resendSuccess()) {
+            <div class="flex items-start gap-2 p-3 bg-success-50 border border-success-200 rounded-md mb-3">
+              <svg class="w-5 h-5 text-success-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <p class="text-sm text-success-700">
+                Si existe una cuenta con este correo sin verificar, recibirás un enlace de verificación. Por favor, revisa tu bandeja de
+                entrada.
+              </p>
+            </div>
+          }
+
+          @if (resendError()) {
+            <div class="flex items-start gap-2 p-3 bg-danger-50 border border-danger-200 rounded-md mb-3">
+              <svg class="w-5 h-5 text-danger-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+              <p class="text-sm text-danger-700">{{ resendError() }}</p>
+            </div>
+          }
+
+          <app-form-field
+            [control]="emailControl"
+            [errorMessages]="{
+              required: 'El correo es requerido',
+              email: 'Formato de correo inválido',
+            }"
+          >
+            <app-input
+              label="Correo electrónico"
+              type="email"
+              fieldId="resend-email"
+              inputMode="email"
+              [formControl]="emailControl"
+              placeholder="tu@ejemplo.com"
+            >
+              <icon-email slot="prefix" class="h-5 w-5 text-slate-400" />
+            </app-input>
+          </app-form-field>
+
+          <app-button
+            type="submit"
+            variant="gradient"
+            [fullWidth]="true"
+            (buttonClick)="resendVerificationEmail()"
+            [disabled]="resending() || emailControl.invalid"
+          >
+            @if (resending()) {
+              Enviando...
+            } @else {
+              Reenviar correo
+            }
+          </app-button>
+
+          <p class="text-xs text-slate-500 mt-2 text-center">
+            Máximo 3 solicitudes por hora. Por seguridad, siempre recibirás confirmación independientemente de si el correo existe.
+          </p>
+        </div>
+      }
+
+      <a routerLink="/auth/login" class="text-blue-600 hover:text-blue-500 transition-colors font-medium mt-2">
+        Volver al inicio de sesión
+      </a>
     </div>
   }
 </div>

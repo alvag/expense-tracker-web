@@ -9,10 +9,12 @@ import {
   VerifyEmailRequest,
   RefreshTokenRequest,
   ChangePasswordRequest,
+  ResendVerificationEmailRequest,
   RegisterResponse,
   LoginResponse,
   VerifyEmailResponse,
   RefreshTokenResponse,
+  ResendVerificationEmailResponse,
   AuthTokens,
   ApiResponse,
 } from '@core/models';
@@ -61,6 +63,20 @@ export class AuthService {
       }),
       catchError(error => {
         console.error('Email verification error:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Resend verification email for unverified accounts
+   * Rate limited to 3 requests per hour
+   */
+  resendVerificationEmail(email: string): Observable<ApiResponse<ResendVerificationEmailResponse>> {
+    const data: ResendVerificationEmailRequest = { email };
+    return this.http.post<ApiResponse<ResendVerificationEmailResponse>>(`${this.API_URL}/auth/resend-verification-email`, data).pipe(
+      catchError(error => {
+        console.error('Resend verification email error:', error);
         return throwError(() => error);
       })
     );

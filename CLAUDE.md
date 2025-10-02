@@ -195,3 +195,4 @@ import { LoginRequest, LoginResponse } from '@core/models';
 - ALWAYS prefer editing existing files
 - NEVER proactively create documentation files unless explicitly requested
 - usa archivos de barril cuando consideres necesario
+- No es necesario que escribas tanto en la documentacion, solo incluye informacion relevante, de lo contrario los archivos seran demasiado grandes
