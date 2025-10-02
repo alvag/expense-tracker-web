@@ -60,7 +60,7 @@ export class Login {
 
         // Tokens are automatically saved by AuthService
         // Redirect to dashboard
-        this.router.navigate(['/dashboard']);
+        this.router.navigate(['/']);
       },
       error: error => {
         this.isLoading.set(false);

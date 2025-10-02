@@ -49,7 +49,7 @@ export class VerifyEmail implements OnInit {
         // Tokens are automatically saved by AuthService
         // Redirect to dashboard after 2 seconds
         setTimeout(() => {
-          this.router.navigate(['/dashboard']);
+          this.router.navigate(['/']);
         }, 2000);
       },
       error: error => {
