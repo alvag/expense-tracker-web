@@ -40,15 +40,7 @@
 
     <!-- Remember me & Forgot password -->
     <div class="flex items-center justify-between">
-      <div class="flex items-center">
-        <input
-          id="remember-me"
-          type="checkbox"
-          formControlName="rememberMe"
-          class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded"
-        />
-        <label for="remember-me" class="ml-2 block text-sm text-slate-700"> Recordarme </label>
-      </div>
+      <app-checkbox formControlName="rememberMe" label="Recordarme" />
       <a routerLink="/auth/forgot-password" class="text-sm text-blue-600 hover:text-blue-500 font-medium transition-colors">
         ¿Olvidaste tu contraseña?
       </a>

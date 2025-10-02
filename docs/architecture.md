@@ -34,11 +34,20 @@ src/app/auth/
 ```
 
 **Routes:**
-- `/auth/login` - User authentication
+- `/auth/login` - User authentication with "Remember Me" functionality
 - `/auth/register` - New user registration
 - `/auth/forgot-password` - Request password reset
 - `/auth/reset-password?token=xxx` - Reset password with token
 - `/auth/verify-email?token=xxx` - Verify email with token (redirects to dashboard on success)
+
+**Authentication Features:**
+- JWT-based authentication with access and refresh tokens
+- "Remember Me" functionality:
+  - **Unchecked:** Tokens stored in `sessionStorage` (7-day refresh token), session ends on browser close
+  - **Checked:** Tokens stored in `localStorage` (30-day refresh token), session persists across browser restarts
+- Token rotation on refresh for enhanced security
+- Account lockout after failed login attempts
+- Email verification required for account activation
 
 ---
 
@@ -84,6 +93,10 @@ src/app/auth/
 - Design services around single responsibility
 - Use `providedIn: 'root'` for singleton services
 - Use `inject()` function instead of constructor injection
+
+**Core Services:**
+- `AuthService` - Authentication and JWT token management
+- `StorageService` - Dynamic storage (localStorage/sessionStorage) based on "Remember Me" preference
 
 ### Host Bindings
 

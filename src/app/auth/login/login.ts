@@ -2,20 +2,30 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IconGoogle, IconEmail, IconLock } from '@shared/icons';
-import { ButtonComponent, InputComponent, FormField } from '@shared/ui';
+import { ButtonComponent, CheckboxComponent, FormField, InputComponent } from '@shared/ui';
 import { AuthService } from '@core/services/auth.service';
 import { LoginRequest } from '@core/models';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, IconGoogle, IconEmail, IconLock, ButtonComponent, InputComponent, FormField],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    IconGoogle,
+    IconEmail,
+    IconLock,
+    ButtonComponent,
+    InputComponent,
+    FormField,
+    CheckboxComponent,
+  ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
-  private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   loginForm: FormGroup;
   isLoading = signal(false);
@@ -41,6 +51,7 @@ export class Login {
     const loginData: LoginRequest = {
       email: this.loginForm.value.email,
       password: this.loginForm.value.password,
+      rememberMe: this.loginForm.value.rememberMe,
     };
 
     this.authService.login(loginData).subscribe({
@@ -54,25 +65,30 @@ export class Login {
       error: error => {
         this.isLoading.set(false);
 
-        // Handle different error types
-        if (error.error?.message) {
-          const message = error.error.message;
-          if (Array.isArray(message)) {
-            this.errorMessage.set(message.join('. '));
-          } else if (message.includes('locked')) {
-            // Account lockout error
-            this.errorMessage.set(message);
-          } else if (message.includes('inactive') || message.includes('verified')) {
-            // Account not verified
-            this.errorMessage.set('Tu cuenta no ha sido verificada. Por favor revisa tu correo electrónico.');
-          } else {
-            this.errorMessage.set(message);
-          }
+        // Handle different error types - check status and specific messages first
+        const message = error.error?.message;
+
+        // Check for specific error messages that need special handling
+        if (typeof message === 'string' && message.includes('locked')) {
+          // Account lockout error - show exact message with date
+          this.errorMessage.set(message);
+        } else if (typeof message === 'string' && message.includes('not active')) {
+          // Account not verified/active
+          this.errorMessage.set('Tu cuenta no ha sido verificada. Por favor revisa tu correo electrónico.');
         } else if (error.status === 401) {
+          // Unauthorized - invalid credentials
           this.errorMessage.set('Credenciales inválidas. Verifica tu correo y contraseña.');
         } else if (error.status === 0) {
+          // Network error
           this.errorMessage.set('No se pudo conectar con el servidor. Verifica tu conexión.');
+        } else if (Array.isArray(message)) {
+          // Validation errors array
+          this.errorMessage.set(message.join('. '));
+        } else if (message) {
+          // Other error messages from backend
+          this.errorMessage.set(message);
         } else {
+          // Generic error
           this.errorMessage.set('Ocurrió un error al iniciar sesión. Intenta nuevamente.');
         }
       },

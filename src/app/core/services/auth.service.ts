@@ -18,6 +18,7 @@ import {
   AuthTokens,
   ApiResponse,
 } from '@core/models';
+import { StorageService } from './storage.service';
 
 interface JwtPayload extends Record<string, unknown> {
   exp?: number;
@@ -29,6 +30,7 @@ interface JwtPayload extends Record<string, unknown> {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly storage = inject(StorageService);
 
   private readonly ACCESS_TOKEN_KEY = 'accessToken';
   private readonly REFRESH_TOKEN_KEY = 'refreshToken';
@@ -87,6 +89,11 @@ export class AuthService {
    * Requires verified email address
    */
   login(data: LoginRequest): Observable<ApiResponse<LoginResponse>> {
+    // Set "Remember Me" preference before making the request
+    if (data.rememberMe !== undefined) {
+      this.storage.setRememberMe(data.rememberMe);
+    }
+
     return this.http.post<ApiResponse<LoginResponse>>(`${this.API_URL}/auth/login`, data).pipe(
       tap(response => {
         this.saveTokens(response.data);
@@ -167,33 +174,33 @@ export class AuthService {
   // ===== Token Management =====
 
   /**
-   * Save JWT tokens to localStorage
+   * Save JWT tokens to storage (localStorage or sessionStorage based on "Remember Me")
    */
   saveTokens(tokens: AuthTokens): void {
-    localStorage.setItem(this.ACCESS_TOKEN_KEY, tokens.accessToken);
-    localStorage.setItem(this.REFRESH_TOKEN_KEY, tokens.refreshToken);
+    this.storage.setItem(this.ACCESS_TOKEN_KEY, tokens.accessToken);
+    this.storage.setItem(this.REFRESH_TOKEN_KEY, tokens.refreshToken);
   }
 
   /**
-   * Get access token from localStorage
+   * Get access token from storage
    */
   getAccessToken(): string | null {
-    return localStorage.getItem(this.ACCESS_TOKEN_KEY);
+    return this.storage.getItem(this.ACCESS_TOKEN_KEY);
   }
 
   /**
-   * Get refresh token from localStorage
+   * Get refresh token from storage
    */
   getRefreshToken(): string | null {
-    return localStorage.getItem(this.REFRESH_TOKEN_KEY);
+    return this.storage.getItem(this.REFRESH_TOKEN_KEY);
   }
 
   /**
-   * Clear all tokens from localStorage
+   * Clear all tokens from both storages
    */
   clearTokens(): void {
-    localStorage.removeItem(this.ACCESS_TOKEN_KEY);
-    localStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    this.storage.removeItem(this.ACCESS_TOKEN_KEY);
+    this.storage.removeItem(this.REFRESH_TOKEN_KEY);
   }
 
   /**
