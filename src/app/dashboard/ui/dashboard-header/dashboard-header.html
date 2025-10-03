@@ -1,0 +1,247 @@
+<header class="flex items-center justify-between gap-4">
+  <div class="flex items-center gap-3">
+    <button
+      type="button"
+      class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-900/10 bg-white text-slate-600 shadow-[0_10px_30px_-20px_rgba(15,23,42,0.3)] transition-colors duration-200 ease-out hover:border-slate-900/25 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500/60 dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-slate-100 md:hidden"
+      aria-label="Abrir menú de navegación"
+      (click)="menuToggle.emit()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5">
+        <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <div class="flex items-center gap-3">
+      <span
+        class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-blue-500 to-emerald-500 text-sm font-semibold tracking-tight text-white shadow-lg"
+      >
+        PF
+      </span>
+      <div class="leading-tight">
+        <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Personal Finances</p>
+        <p class="text-xs text-slate-500 transition-colors duration-300 ease-out dark:text-slate-400">Controla tu dinero en tiempo real</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="relative flex items-center gap-2">
+    <button
+      type="button"
+      class="flex items-center gap-3 rounded-full border border-slate-900/10 bg-white px-3 py-1.5 text-xs font-medium tracking-wide text-slate-700 shadow-[0_12px_32px_-28px_rgba(15,23,42,0.35)] transition-colors duration-200 ease-out hover:border-slate-900/25 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500/60 dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:border-white/20 dark:hover:text-slate-100"
+      [attr.aria-expanded]="userMenuOpen()"
+      aria-haspopup="menu"
+      (click)="toggleUserMenu()"
+    >
+      <div
+        class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-xs font-semibold text-white shadow-sm"
+      >
+        MX
+      </div>
+      <div class="hidden flex-col text-left text-slate-700 transition-colors duration-300 ease-out dark:text-slate-200 sm:flex">
+        <span class="text-xs font-semibold">Maximiliano</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Cuenta Premium</span>
+      </div>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        class="h-4 w-4 text-slate-500 transition-colors duration-200 ease-out dark:text-slate-400"
+        [class.rotate-180]="userMenuOpen()"
+      >
+        <path d="m7 9 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </button>
+
+    @if (userMenuOpen()) {
+      <div
+        class="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-2xl border border-slate-900/10 bg-white text-slate-900 shadow-[0_28px_64px_-48px_rgba(15,23,42,0.35)] backdrop-blur-2xl transition-[background-color,border-color,color,box-shadow] duration-300 ease-out dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-200 dark:shadow-[0_32px_64px_-48px_rgba(15,23,42,0.75)]"
+        role="menu"
+        aria-label="Opciones de cuenta"
+      >
+        <div class="border-b border-slate-900/10 px-4 py-3 dark:border-white/10">
+          <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Maximiliano López</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">maximiliano&#64;example.com</p>
+        </div>
+
+        <div class="px-3 py-2 text-slate-600 dark:text-slate-300">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.32em] text-slate-500 dark:text-slate-400">Apariencia</p>
+          <div class="mt-2 flex flex-col gap-2">
+            <button
+              type="button"
+              class="group flex items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-slate-600 transition-[background-color,border-color,color] duration-200 ease-out hover:border-slate-900/15 hover:bg-slate-100 hover:text-slate-900 aria-checked:border-slate-900/20 aria-checked:bg-slate-100 aria-checked:text-slate-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-slate-900/75 dark:hover:text-slate-100 dark:aria-checked:border-white/20 dark:aria-checked:bg-slate-900/70 dark:aria-checked:text-slate-100"
+              [attr.aria-checked]="themePreference() === 'system' ? 'true' : 'false'"
+              (click)="selectTheme('system')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                class="h-5 w-5 text-slate-500 transition-colors duration-200 ease-out group-aria-checked:text-slate-900 dark:text-slate-400 dark:group-aria-checked:text-slate-100"
+              >
+                <path
+                  d="M5.5 6A1.5 1.5 0 0 1 7 4.5h10A1.5 1.5 0 0 1 18.5 6V7H5.5Z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+                <rect x="5.5" y="9" width="13" height="9.5" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M10 13h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <span
+                class="flex flex-col text-slate-600 group-aria-checked:text-slate-900 dark:text-slate-300 dark:group-aria-checked:text-slate-100"
+              >
+                <span class="text-sm font-medium">Automático</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Sincroniza con el sistema</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="group flex items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-slate-600 transition-[background-color,border-color,color] duration-200 ease-out hover:border-slate-900/15 hover:bg-slate-100 hover:text-slate-900 aria-checked:border-slate-900/20 aria-checked:bg-slate-100 aria-checked:text-slate-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-slate-900/75 dark:hover:text-slate-100 dark:aria-checked:border-white/20 dark:aria-checked:bg-slate-900/70 dark:aria-checked:text-slate-100"
+              (click)="selectTheme('light')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                class="h-5 w-5 text-slate-500 transition-colors duration-200 ease-out group-aria-checked:text-slate-900 dark:text-slate-400 dark:group-aria-checked:text-slate-100"
+              >
+                <circle cx="12" cy="12" r="5.5" stroke="currentColor" stroke-width="1.8" />
+                <path
+                  d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.657 6.657 1.414 1.414M6.929 6.929 5.515 5.515m13.142 0-1.414 1.414M5.515 18.485l1.414-1.414"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span
+                class="flex flex-col text-slate-600 group-aria-checked:text-slate-900 dark:text-slate-300 dark:group-aria-checked:text-slate-100"
+              >
+                <span class="text-sm font-medium">Claro</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Ideal para ambientes iluminados</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="group flex items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-slate-600 transition-[background-color,border-color,color] duration-200 ease-out hover:border-slate-900/15 hover:bg-slate-100 hover:text-slate-900 aria-checked:border-slate-900/20 aria-checked:bg-slate-100 aria-checked:text-slate-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-slate-900/75 dark:hover:text-slate-100 dark:aria-checked:border-white/20 dark:aria-checked:bg-slate-900/70 dark:aria-checked:text-slate-100"
+              (click)="selectTheme('dark')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                class="h-5 w-5 text-slate-500 transition-colors duration-200 ease-out group-aria-checked:text-slate-900 dark:text-slate-400 dark:group-aria-checked:text-slate-100"
+              >
+                <path
+                  d="M15.5 4.5A7 7 0 1 0 20 12a7.5 7.5 0 0 1-4.5-7.5Z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span
+                class="flex flex-col text-slate-600 group-aria-checked:text-slate-900 dark:text-slate-300 dark:group-aria-checked:text-slate-100"
+              >
+                <span class="text-sm font-medium">Oscuro</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Descansa la vista en sesiones largas</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="px-3 py-2 text-slate-600 dark:text-slate-300" aria-label="Menú de usuario">
+          <button
+            type="button"
+            class="flex items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-slate-600 transition-[background-color,border-color,color] duration-200 ease-out hover:border-slate-900/15 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-slate-900/75 dark:hover:text-slate-100"
+            role="menuitem"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class="h-5 w-5 text-slate-500 transition-colors duration-200 ease-out dark:text-slate-400"
+            >
+              <path
+                d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.866 0-7 2.239-7 5v.5a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5V19c0-2.761-3.134-5-7-5Z"
+                fill="currentColor"
+                fill-rule="evenodd"
+              />
+            </svg>
+            <span class="text-sm font-medium">Perfil</span>
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-slate-600 transition-[background-color,border-color,color] duration-200 ease-out hover:border-slate-900/15 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-slate-900/75 dark:hover:text-slate-100"
+            role="menuitem"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class="h-5 w-5 text-slate-500 transition-colors duration-200 ease-out dark:text-slate-400"
+            >
+              <path
+                d="M9.88 4H7.5A1.5 1.5 0 0 0 6 5.5v13A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 16.5 4h-2.38"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M10 4.5 10.5 4A1.5 1.5 0 0 1 11.56 3h.88a1.5 1.5 0 0 1 1.06.44L14 4.5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path d="M9 8h6m-6 4h6m-6 4h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span class="text-sm font-medium">Mis planes y límites</span>
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-slate-600 transition-[background-color,border-color,color] duration-200 ease-out hover:border-slate-900/15 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-slate-900/75 dark:hover:text-slate-100"
+            role="menuitem"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class="h-5 w-5 text-slate-500 transition-colors duration-200 ease-out dark:text-slate-400"
+            >
+              <path
+                d="M12 6V3m0 18v-3m8-6h3M1 12h3m14.657 6.657 2.122 2.121M4.222 4.222 6.343 6.343m12.314-2.12 2.122 2.12M4.222 19.778l2.121-2.121"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="text-sm font-medium">Preferencias</span>
+          </button>
+        </nav>
+
+        <div class="border-t border-slate-900/10 dark:border-white/10"></div>
+
+        <div class="px-3 py-2">
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-rose-500 transition-[background-color,border-color,color] duration-200 ease-out hover:border-rose-500/35 hover:bg-rose-500/10 hover:text-rose-500 dark:text-rose-400 dark:hover:border-rose-500/45 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
+            role="menuitem"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="h-5 w-5 text-inherit">
+              <path
+                d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M4.5 10h15"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M6 10h12v7.5A1.5 1.5 0 0 1 16.5 19h-9A1.5 1.5 0 0 1 6 17.5Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path d="M10 13v4m4-4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span class="text-sm font-medium">Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="menu-backdrop fixed inset-0 z-40 cursor-default" (click)="closeUserMenu()"></button>
+    }
+  </div>
+</header>

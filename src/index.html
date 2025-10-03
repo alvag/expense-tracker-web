@@ -9,6 +9,25 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      // Prevent FOUC by applying theme before Angular bootstraps
+      (function () {
+        try {
+          const storedTheme = localStorage.getItem('pf-theme-preference');
+          const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme =
+            storedTheme === 'dark' || storedTheme === 'light'
+              ? storedTheme
+              : (storedTheme === 'system' || !storedTheme) && systemPrefersDark
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          // Fallback to light theme if localStorage is unavailable
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   /* Primary Colors - Azul Corporativo (Confianza y estabilidad) */
   --color-primary-50: #eff6ff;
