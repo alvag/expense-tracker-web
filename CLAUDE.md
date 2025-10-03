@@ -17,6 +17,12 @@ npm start          # Start development server (ng serve)
 ng serve           # Alternative command
 ```
 
+**Test User:**
+```
+Email: alva85@gmail.com
+Password: Test123456
+```
+
 **Building:**
 ```bash
 npm run build      # Production build

@@ -93,7 +93,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
 
   inputClasses = computed(() => {
     const classes = [
-      'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed',
+      'w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:focus:ring-blue-400/20 disabled:bg-slate-50 dark:disabled:bg-slate-900 disabled:text-slate-500 dark:disabled:text-slate-400 disabled:cursor-not-allowed',
     ];
 
     if (this.hasPrefix()) {
@@ -105,7 +105,7 @@ export class InputComponent implements ControlValueAccessor, OnInit {
     }
 
     if (this.hasError()) {
-      classes.push('border-red-300', 'focus:border-red-500', 'focus:ring-red-500/20');
+      classes.push('border-red-300', 'dark:border-red-500', 'focus:border-red-500', 'focus:ring-red-500/20', 'dark:focus:ring-red-500/20');
     }
 
     return classes.join(' ');

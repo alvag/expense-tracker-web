@@ -42,9 +42,10 @@ export class ButtonComponent {
       primary: 'bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-md hover:shadow-lg focus:ring-blue-500',
       gradient:
         'bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white font-medium shadow-lg hover:shadow-xl transform hover:scale-[1.02] focus:ring-blue-500',
-      secondary: 'bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-medium focus:ring-slate-500',
+      secondary:
+        'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white font-medium focus:ring-slate-500',
       outline:
-        'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 font-medium shadow-sm focus:ring-slate-500',
+        'border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white font-medium shadow-sm focus:ring-slate-500',
     };
 
     const widthClass = this.fullWidth() ? 'w-full' : '';
