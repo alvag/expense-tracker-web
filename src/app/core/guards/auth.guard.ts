@@ -29,7 +29,7 @@ export const authGuard: CanActivateFn = (route, state) => {
  * Guest Guard for auth routes (login, register)
  *
  * Prevents authenticated users from accessing auth pages
- * Redirects to dashboard if user is already authenticated
+ * Redirects to app root if user is already authenticated
  */
 export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
@@ -38,8 +38,8 @@ export const guestGuard: CanActivateFn = () => {
   const isAuthenticated = authService.isAuthenticated();
 
   if (isAuthenticated) {
-    // Redirect to dashboard if already logged in
-    router.navigate(['/dashboard']);
+    // Redirect to app root if already logged in
+    router.navigate(['/']);
     return false;
   }
 

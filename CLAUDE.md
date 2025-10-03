@@ -6,6 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [UI Components](docs/components.md) - Button, Input, Form Field, Field Error
 - [Architecture](docs/architecture.md) - Angular setup, best practices, PWA
 - [Theme & Styling](docs/theme.md) - Color palette, Tailwind, Material
+- [Authentication](docs/authentication.md) - Token management, refresh strategy, security
 
 ---
 

@@ -39,6 +39,9 @@ export class AuthService {
   // Signal to track authentication state
   isAuthenticated = signal<boolean>(this.hasValidToken());
 
+  // Signal to track if a refresh is currently in progress
+  isRefreshing = signal<boolean>(false);
+
   /**
    * Register a new user account
    * Creates inactive user and sends verification email
@@ -116,15 +119,20 @@ export class AuthService {
       return throwError(() => new Error('No refresh token available'));
     }
 
+    // Mark refresh as in progress
+    this.isRefreshing.set(true);
+
     const data: RefreshTokenRequest = { refreshToken };
     return this.http.post<ApiResponse<RefreshTokenResponse>>(`${this.API_URL}/auth/refresh`, data).pipe(
       tap(response => {
         this.saveTokens(response.data);
+        this.isRefreshing.set(false);
       }),
       catchError(error => {
         console.error('Token refresh error:', error);
         this.clearTokens();
         this.isAuthenticated.set(false);
+        this.isRefreshing.set(false);
         return throwError(() => error);
       })
     );
