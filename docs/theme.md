@@ -117,6 +117,177 @@ Uses custom M3-compliant palette definitions with complete 0-100 tone ranges:
 
 ---
 
+## Dark Mode Support
+
+### Overview
+
+La aplicación implementa un sistema completo de temas dark/light que se aplica globalmente a través del atributo `data-theme` en el elemento raíz del DOM.
+
+### Características
+
+- **Persistencia**: La preferencia del usuario se guarda en `localStorage` (`pf-theme-preference`)
+- **Sistema automático**: Opción para seguir la preferencia del sistema operativo
+- **Sin FOUC**: Script inline en `index.html` aplica el tema antes de que Angular cargue
+- **Transiciones suaves**: Cambios de tema con animaciones de 300ms ease-out
+- **Selector global**: Tailwind usa variante `dark:` basada en `[data-theme="dark"]`
+
+### ThemeService
+
+**Ubicación:** `src/app/core/services/theme.service.ts`
+
+Servicio singleton que gestiona el estado del tema:
+
+```typescript
+export class ThemeService {
+  readonly themePreference = signal<ThemePreference>('system' | 'light' | 'dark');
+  readonly theme = computed<Theme>('light' | 'dark');
+  readonly isDarkTheme = computed(() => this.theme() === 'dark');
+
+  setThemePreference(preference: ThemePreference): void;
+}
+```
+
+### Implementación en Componentes
+
+**Todas las vistas DEBEN tener soporte para modo dark y light.** Usa clases de Tailwind con la variante `dark:` y transiciones suaves:
+
+```typescript
+// TypeScript - Inyectar ThemeService
+export class MyComponent {
+  private readonly themeService = inject(ThemeService);
+
+  readonly theme = this.themeService.theme;
+  readonly isDarkTheme = this.themeService.isDarkTheme;
+}
+```
+
+```html
+<!-- HTML - Aplicar clases dark con transiciones -->
+<div class="bg-white text-slate-900 transition-colors duration-300 ease-out
+            dark:bg-slate-900 dark:text-slate-100">
+  <h1 class="text-2xl font-bold text-slate-800
+             transition-colors duration-300 ease-out
+             dark:text-slate-100">
+    Título
+  </h1>
+
+  <p class="text-slate-600 transition-colors duration-300 ease-out
+            dark:text-slate-400">
+    Descripción
+  </p>
+</div>
+```
+
+### Patrones Comunes para Dark Mode
+
+#### Backgrounds y Superficies
+```html
+<!-- Cards y contenedores -->
+<div class="bg-white dark:bg-slate-900">
+<div class="bg-slate-50 dark:bg-slate-800">
+<div class="bg-slate-100 dark:bg-slate-950">
+
+<!-- Superficies con transparencia -->
+<div class="bg-white/80 dark:bg-slate-900/80">
+```
+
+#### Textos
+```html
+<!-- Texto principal -->
+<p class="text-slate-900 dark:text-slate-100">
+<p class="text-slate-800 dark:text-slate-200">
+
+<!-- Texto secundario -->
+<p class="text-slate-600 dark:text-slate-400">
+<p class="text-slate-500 dark:text-slate-500">
+```
+
+#### Borders
+```html
+<div class="border border-slate-300 dark:border-slate-600">
+<div class="border border-slate-200 dark:border-slate-700">
+```
+
+#### Links
+```html
+<a class="text-blue-600 hover:text-blue-500
+          dark:text-blue-400 dark:hover:text-blue-300">
+```
+
+#### Estados de Alerta
+```html
+<!-- Error/Danger -->
+<div class="bg-red-50 border-red-200 text-red-800
+            dark:bg-red-900/30 dark:border-red-800 dark:text-red-300">
+
+<!-- Success -->
+<div class="bg-green-50 border-green-200 text-green-800
+            dark:bg-green-900/30 dark:border-green-800 dark:text-green-300">
+
+<!-- Warning -->
+<div class="bg-amber-50 border-amber-200 text-amber-800
+            dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-300">
+```
+
+#### Iconos con Backgrounds
+```html
+<div class="bg-blue-100 dark:bg-blue-900/30">
+  <svg class="text-blue-600 dark:text-blue-400">
+```
+
+#### Transiciones
+**Siempre incluir transiciones para cambios de tema suaves:**
+
+```html
+<!-- Colores de fondo y texto -->
+class="transition-colors duration-300 ease-out"
+
+<!-- Backgrounds, borders y shadows -->
+class="transition-[background-color,border-color,box-shadow] duration-300 ease-out"
+```
+
+### Botón para Cambiar Tema
+
+Ejemplo de implementación de un toggle button:
+
+```typescript
+toggleTheme(): void {
+  const currentTheme = this.theme();
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  this.themeService.setThemePreference(newTheme);
+}
+```
+
+```html
+<button (click)="toggleTheme()"
+        [attr.aria-label]="isDarkTheme() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
+  @if (isDarkTheme()) {
+    <!-- Icono sol -->
+  } @else {
+    <!-- Icono luna -->
+  }
+</button>
+```
+
+### Configuración Técnica
+
+**Tailwind Custom Variant:**
+```css
+/* src/styles/theme/_tailwind-theme.css */
+@custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
+```
+
+**Material Theme:**
+```scss
+/* src/styles/theme/_material-theme.scss */
+[data-theme="dark"] {
+  @include mat.system-level-colors($financial-dark-theme);
+  @include mat.all-component-colors($financial-dark-theme);
+}
+```
+
+---
+
 ## Usage Examples
 
 ### Tailwind Classes
