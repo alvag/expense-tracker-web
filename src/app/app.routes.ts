@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./dashboard/dashboard').then(m => m.Dashboard),
+    loadChildren: () => import('./dashboard/dashboard.routes').then(m => m.dashboardRoutes),
   },
   {
     path: 'auth',

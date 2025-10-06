@@ -194,7 +194,7 @@ import { LoginRequest, LoginResponse } from '@core/models';
 ## Global Instructions
 
 ### From User's Global CLAUDE.md
-- Cuando hayan cambios relevantes durante el desarrollo, actualiza la documentación
+- Cuando hayan cambios relevantes durante el desarrollo, actualiza la documentación **/docs**
 
 ### Code Generation Rules
 - Do what has been asked; nothing more, nothing less
