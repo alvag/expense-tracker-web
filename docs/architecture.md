@@ -95,8 +95,85 @@ src/app/auth/
 - Use `inject()` function instead of constructor injection
 
 **Core Services:**
-- `AuthService` - Authentication and JWT token management
+- `AuthService` - Authentication and JWT token management (integrado con UserStore)
 - `StorageService` - Dynamic storage (localStorage/sessionStorage) based on "Remember Me" preference
+- `UserStore` - Global state management con NgRx SignalStore (user data + auth metadata)
+
+---
+
+## State Management
+
+### NgRx SignalStore
+
+El proyecto usa **NgRx SignalStore** para gestión de estado global reactivo basado en Angular signals.
+
+**Ventajas:**
+- Integración nativa con Angular 20 signals
+- Lightweight (~10KB) comparado con NgRx Store tradicional
+- Type-safe con excelente soporte TypeScript
+- Persistencia automática en localStorage
+
+### UserStore
+
+**Propósito:** Gestionar estado de usuario autenticado y metadata de autenticación.
+
+**Estado:**
+```typescript
+interface AppState {
+  user: User | null;        // Perfil completo del usuario
+  auth: AuthState;          // Metadata de autenticación
+}
+```
+
+**Computed Signals:**
+- `isAuthenticated()` - true si user !== null
+- `fullName()` - firstName + lastName
+- `initials()` - Iniciales en mayúsculas
+- `displayName()` - firstName o "Guest"
+- `currentTheme()` - Resuelve "auto" a preferencia del sistema
+- `tokenExpiresIn()` - Milisegundos hasta expiración
+- `shouldRefreshToken()` - true si <5min restantes
+
+**Métodos:**
+- `setUser(user, tokenExpiry)` - Establece usuario y metadata de token
+- `clearUser()` - Limpia usuario y resetea auth state
+- `updateUser(updates)` - Merge de actualizaciones parciales
+- `updateTokenMetadata(tokenExpiry)` - Actualiza solo metadata de token
+- `setRefreshStatus(status)` - Actualiza estado de refresh
+- `updatePreferences(preferences)` - Actualiza preferencias del usuario
+- `updateSettings(settings)` - Actualiza configuración del usuario
+
+**Persistencia:**
+- Clave: `userStore` en localStorage
+- Excluye: `refreshStatus`, `lastRefreshAttempt` (estado transitorio)
+- Auto-hidrata al inicializar la aplicación
+
+**Uso en Componentes:**
+```typescript
+import { UserStore } from '@core/store';
+
+export class DashboardComponent {
+  readonly store = inject(UserStore);
+
+  // Acceso a estado
+  userName = computed(() => this.store.fullName());
+
+  // Actualización
+  toggleTheme() {
+    const newTheme = this.store.currentTheme() === 'light' ? 'dark' : 'light';
+    this.store.updatePreferences({ theme: newTheme });
+  }
+}
+```
+
+**Integración con AuthService:**
+- `login()` → Fetches user profile → `store.setUser()`
+- `logout()` → Revokes tokens → `store.clearUser()`
+- `refreshToken()` → Updates tokens → `store.updateTokenMetadata()`
+- Token refresh errors → `store.clearUser()` + `store.setRefreshStatus('error')`
+
+**Testing:**
+Ver `src/app/core/store/user.store.spec.ts` para ejemplos de testing del store.
 
 ### Host Bindings
 
