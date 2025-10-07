@@ -17,8 +17,10 @@ import {
   ResendVerificationEmailResponse,
   AuthTokens,
   ApiResponse,
+  User,
 } from '@core/models';
 import { StorageService } from './storage.service';
+import { UserStore } from '@core/store';
 
 interface JwtPayload extends Record<string, unknown> {
   exp?: number;
@@ -31,6 +33,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly storage = inject(StorageService);
+  private readonly userStore = inject(UserStore);
 
   private readonly ACCESS_TOKEN_KEY = 'accessToken';
   private readonly REFRESH_TOKEN_KEY = 'refreshToken';
@@ -65,6 +68,10 @@ export class AuthService {
       tap(response => {
         this.saveTokens(response.data);
         this.isAuthenticated.set(true);
+
+        // Calculate token expiry and fetch user profile
+        const tokenExpiry = this.calculateTokenExpiry(response.data.expiresIn);
+        this.fetchAndSetUserProfile(tokenExpiry);
       }),
       catchError(error => {
         console.error('Email verification error:', error);
@@ -101,6 +108,12 @@ export class AuthService {
       tap(response => {
         this.saveTokens(response.data);
         this.isAuthenticated.set(true);
+
+        // Calculate token expiry from expiresIn (e.g., "15m")
+        const tokenExpiry = this.calculateTokenExpiry(response.data.expiresIn);
+
+        // Fetch user profile and update store
+        this.fetchAndSetUserProfile(tokenExpiry);
       }),
       catchError(error => {
         console.error('Login error:', error);
@@ -121,18 +134,25 @@ export class AuthService {
 
     // Mark refresh as in progress
     this.isRefreshing.set(true);
+    this.userStore.setRefreshStatus('refreshing');
 
     const data: RefreshTokenRequest = { refreshToken };
     return this.http.post<ApiResponse<RefreshTokenResponse>>(`${this.API_URL}/auth/refresh`, data).pipe(
       tap(response => {
         this.saveTokens(response.data);
         this.isRefreshing.set(false);
+
+        // Calculate new token expiry and update store metadata
+        const tokenExpiry = this.calculateTokenExpiry(response.data.expiresIn);
+        this.userStore.updateTokenMetadata(tokenExpiry);
       }),
       catchError(error => {
         console.error('Token refresh error:', error);
         this.clearTokens();
         this.isAuthenticated.set(false);
         this.isRefreshing.set(false);
+        this.userStore.clearUser();
+        this.userStore.setRefreshStatus('error');
         return throwError(() => error);
       })
     );
@@ -147,12 +167,14 @@ export class AuthService {
       tap(() => {
         this.clearTokens();
         this.isAuthenticated.set(false);
+        this.userStore.clearUser();
         this.router.navigate(['/auth/login']);
       }),
       catchError(error => {
         // Even if server request fails, clear local tokens
         this.clearTokens();
         this.isAuthenticated.set(false);
+        this.userStore.clearUser();
         this.router.navigate(['/auth/login']);
         console.error('Logout error:', error);
         return throwError(() => error);
@@ -170,6 +192,7 @@ export class AuthService {
         // Password changed successfully, tokens are revoked
         this.clearTokens();
         this.isAuthenticated.set(false);
+        this.userStore.clearUser();
         this.router.navigate(['/auth/login']);
       }),
       catchError(error => {
@@ -261,5 +284,45 @@ export class AuthService {
 
     const expirationTime = exp * 1000; // Convert to milliseconds
     return Date.now() >= expirationTime;
+  }
+
+  /**
+   * Calculate token expiry timestamp from expiresIn string (e.g., "15m")
+   */
+  private calculateTokenExpiry(expiresIn: string): number {
+    const match = expiresIn.match(/^(\d+)([smhd])$/);
+    if (!match) {
+      // Default to 15 minutes if format is invalid
+      return Date.now() + 15 * 60 * 1000;
+    }
+
+    const value = parseInt(match[1], 10);
+    const unit = match[2];
+
+    const multipliers: Record<string, number> = {
+      s: 1000,
+      m: 60 * 1000,
+      h: 60 * 60 * 1000,
+      d: 24 * 60 * 60 * 1000,
+    };
+
+    return Date.now() + value * multipliers[unit];
+  }
+
+  /**
+   * Fetch user profile and update store
+   * Called after successful login or token refresh
+   */
+  private fetchAndSetUserProfile(tokenExpiry: number): void {
+    this.http.get<ApiResponse<User>>(`${this.API_URL}/users/profile`).subscribe({
+      next: response => {
+        this.userStore.setUser(response.data, tokenExpiry);
+      },
+      error: error => {
+        console.error('Failed to fetch user profile:', error);
+        // Authentication succeeded but profile fetch failed
+        // User is still authenticated but store won't have full user data
+      },
+    });
   }
 }

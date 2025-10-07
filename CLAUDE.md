@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [Architecture](docs/architecture.md) - Angular setup, best practices, PWA
 - [Theme & Styling](docs/theme.md) - Color palette, Tailwind, Material
 - [Authentication](docs/authentication.md) - Token management, refresh strategy, security
+- [State Management](docs/state-management.md) - NgRx SignalStore, UserStore API, patterns
 
 ---
 
@@ -62,7 +63,7 @@ Angular 20 with standalone components, zoneless change detection, and signal-bas
 - **Framework:** Angular 20 (standalone components, signals)
 - **Styling:** Tailwind CSS + Angular Material (hybrid approach)
 - **Forms:** Reactive Forms with custom components
-- **State:** Angular Signals
+- **State:** NgRx SignalStore + Angular Signals
 - **PWA:** Service Worker configured
 
 ### Project Structure
@@ -73,7 +74,8 @@ src/app/
 │   ├── models/       # Data models & types (with barrel export)
 │   ├── services/     # Core services
 │   ├── guards/       # Route guards
-│   └── interceptors/ # HTTP interceptors
+│   ├── interceptors/ # HTTP interceptors
+│   └── store/        # Global state (UserStore with barrel export)
 ├── shared/
 │   ├── ui/           # Reusable UI components (with barrel export)
 │   ├── icons/        # Custom SVG icon components (with barrel export)
@@ -131,6 +133,7 @@ src/app/
   - `@shared/ui` → all UI components
   - `@shared/validators` → all validators
   - `@core/models` → all data models and types
+  - `@core/store` → UserStore
 - ❌ Avoid relative imports (`../../`) - use path aliases instead
 
 ---
@@ -159,7 +162,8 @@ import { IconEmail, IconLock } from '@shared/icons';
 import { ButtonComponent, InputComponent, FormField } from '@shared/ui';
 import { emailValidator, passwordStrengthValidator } from '@shared/validators';
 import { AuthService } from '@core/services/auth.service';
-import { LoginRequest, LoginResponse } from '@core/models';
+import { UserStore } from '@core/store';
+import { LoginRequest, LoginResponse, User } from '@core/models';
 ```
 
 ### Button
@@ -189,6 +193,40 @@ import { LoginRequest, LoginResponse } from '@core/models';
 
 **Note:** Required asterisk (*) is auto-detected from `Validators.required` - no need to pass `[required]="true"`.
 
+### UserStore Usage
+
+```typescript
+import { Component, inject, computed } from '@angular/core';
+import { UserStore } from '@core/store';
+
+@Component({
+  selector: 'app-dashboard',
+  template: `
+    @if (store.isAuthenticated()) {
+      <div class="user-info">
+        <h2>{{ store.fullName() }}</h2>
+        <p>{{ store.user()?.email }}</p>
+        <span class="avatar">{{ store.initials() }}</span>
+      </div>
+    }
+  `
+})
+export class DashboardComponent {
+  readonly store = inject(UserStore);
+
+  // Computed derivado del store
+  greeting = computed(() =>
+    `Welcome, ${this.store.displayName()}!`
+  );
+
+  // Actualizar preferencias
+  toggleTheme() {
+    const newTheme = this.store.currentTheme() === 'light' ? 'dark' : 'light';
+    this.store.updatePreferences({ theme: newTheme });
+  }
+}
+```
+
 ---
 
 ## Global Instructions
@@ -203,3 +241,4 @@ import { LoginRequest, LoginResponse } from '@core/models';
 - NEVER proactively create documentation files unless explicitly requested
 - usa archivos de barril cuando consideres necesario
 - No es necesario que escribas tanto en la documentacion, solo incluye informacion relevante, de lo contrario los archivos seran demasiado grandes
+- Si los archivos de documentacion pasan de 500 lineas, dividelo en documentos mas pequeños por secciones, si es necesario creas directorios y los referencias en el documento principal.

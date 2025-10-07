@@ -4,6 +4,13 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
+    "baseUrl": "src",
+    "paths": {
+      "@shared/*": ["app/shared/*"],
+      "@core/*": ["app/core/*"],
+      "@auth/*": ["app/auth/*"],
+      "@app/*": ["app/*"]
+    },
     "types": [
       "jasmine"
     ]
