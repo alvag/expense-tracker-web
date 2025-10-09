@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { UserStore } from '@core/store';
@@ -61,8 +62,15 @@ describe('AuthService - UserStore Integration', () => {
     const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [provideZonelessChangeDetection(), AuthService, UserStore, StorageService, { provide: Router, useValue: routerSpy }],
+      providers: [
+        provideZoneChangeDetection({ eventCoalescing: true }),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        AuthService,
+        UserStore,
+        StorageService,
+        { provide: Router, useValue: routerSpy },
+      ],
     });
 
     service = TestBed.inject(AuthService);

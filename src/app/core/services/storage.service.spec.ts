@@ -1,4 +1,4 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StorageService } from './storage.service';
 
@@ -23,7 +23,7 @@ describe('StorageService', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection()],
+      providers: [provideZoneChangeDetection({ eventCoalescing: true })],
     });
     service = TestBed.inject(StorageService);
   });
