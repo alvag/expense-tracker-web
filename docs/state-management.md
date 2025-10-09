@@ -16,6 +16,85 @@ El proyecto utiliza **NgRx SignalStore** para manejar el estado global de la apl
 
 ---
 
+## Stores Disponibles
+
+### AuthStore
+Maneja el estado operacional de autenticación: `isAuthenticated`, `isRefreshing`, `refreshScheduled`, `nextRefreshAt`.
+
+Ver sección [AuthStore](#authstore-1) para más detalles.
+
+### UserStore
+Maneja los datos del usuario autenticado y metadata de tokens.
+
+Ver sección [UserStore](#userstore-1) para más detalles.
+
+---
+
+## AuthStore
+
+### Propósito
+
+Gestionar el estado operacional de la autenticación y el ciclo de vida del refresh de tokens.
+
+### Separación de Concerns
+
+**AuthStore** (operacional) vs **UserStore** (datos):
+- **AuthStore**: Estado transitorio de autenticación (loading, refresh scheduling)
+- **UserStore**: Datos persistentes del usuario y metadata de tokens (expiry, issued at)
+
+Esta separación permite:
+- Testing más simple (mock solo lo necesario)
+- Estado claro y predecible
+- Responsabilidades bien definidas
+
+### Estructura del Estado
+
+```typescript
+interface AuthStoreState {
+  isAuthenticated: boolean;       // ¿Usuario autenticado?
+  isRefreshing: boolean;          // ¿Refresh en progreso?
+  refreshScheduled: boolean;      // ¿Refresh programado?
+  nextRefreshAt: number | null;   // Timestamp del próximo refresh
+}
+```
+
+### API Pública
+
+#### Computed Signals (Read-only)
+
+| Signal | Tipo | Descripción |
+|--------|------|-------------|
+| `isAuthenticated()` | `Signal<boolean>` | true si usuario autenticado |
+| `isRefreshing()` | `Signal<boolean>` | true si refresh en progreso |
+| `refreshScheduled()` | `Signal<boolean>` | true si refresh programado |
+| `nextRefreshAt()` | `Signal<number \| null>` | Timestamp del próximo refresh |
+| `timeUntilRefresh()` | `Signal<number>` | Ms hasta próximo refresh |
+| `canAttemptAuthActions()` | `Signal<boolean>` | false si refresh en progreso |
+
+#### Métodos (Mutations)
+
+**setAuthenticated(isAuthenticated: boolean)**
+- Establece estado de autenticación
+- Llamado después de login/logout
+
+**setRefreshing(isRefreshing: boolean)**
+- Marca inicio/fin de refresh
+- Previene refreshes concurrentes
+
+**scheduleRefresh(nextRefreshAt: number)**
+- Programa próximo refresh automático
+- Actualiza `nextRefreshAt` timestamp
+
+**cancelRefresh()**
+- Cancela refresh programado
+- Limpia `nextRefreshAt`
+
+**clearAuth()**
+- Resetea todo el estado a initial
+- Llamado en logout
+
+---
+
 ## UserStore
 
 ### Propósito
@@ -104,33 +183,48 @@ interface AuthState {
 
 ## Uso en Componentes
 
-### Inyección Básica
+### Inyección de Stores
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { UserStore } from '@core/store';
+import { UserStore, AuthStore } from '@core/store';
 
 export class MyComponent {
-  readonly store = inject(UserStore);
+  readonly userStore = inject(UserStore);
+  readonly authStore = inject(AuthStore);
 }
 ```
 
-### Acceso a Estado
+### Acceso a Estado de Usuario
 
 ```typescript
 // En template
-<h1>{{ store.fullName() }}</h1>
-<p>{{ store.user()?.email }}</p>
+<h1>{{ userStore.fullName() }}</h1>
+<p>{{ userStore.user()?.email }}</p>
 
-@if (store.isAuthenticated()) {
+@if (userStore.isAuthenticated()) {
   <div>Contenido autenticado</div>
 }
 
 // En clase
 ngOnInit() {
-  console.log('User:', this.store.user());
-  console.log('Is authenticated:', this.store.isAuthenticated());
+  console.log('User:', this.userStore.user());
+  console.log('Is authenticated:', this.userStore.isAuthenticated());
 }
+```
+
+### Acceso a Estado de Auth
+
+```typescript
+// Verificar si puede hacer requests
+@if (authStore.canAttemptAuthActions()) {
+  <button (click)="saveData()">Guardar</button>
+} @else {
+  <p>Actualizando sesión...</p>
+}
+
+// Mostrar tiempo hasta refresh
+<p>Token refresh en {{ authStore.timeUntilRefresh() / 1000 }}s</p>
 ```
 
 ### Computed Derivados
@@ -350,13 +444,54 @@ this.store.user()!.firstName = 'Jane';
 
 ---
 
-## Extensión Futura
+## Arquitectura de Stores
 
-El UserStore es el primer store del sistema. En el futuro se pueden agregar:
+### Principios de Diseño
 
-- **AppSettingsStore**: Configuración global de la app
+1. **Separación de concerns**: Cada store tiene una responsabilidad única
+2. **No cross-dependencies**: Los stores no se inyectan entre sí
+3. **Services coordinan**: AuthService coordina AuthStore + UserStore
+4. **Estado mínimo**: Solo datos que necesitan ser reactivos
+
+### Diagrama de Flujo
+
+```
+┌─────────────────┐         ┌──────────────────┐
+│   AuthStore     │         │    UserStore     │
+│  (operacional)  │         │  (datos usuario) │
+├─────────────────┤         ├──────────────────┤
+│ isAuthenticated │         │ user             │
+│ isRefreshing    │         │ auth.tokenExpiry │
+│ refreshScheduled│         │ auth.refreshStatus│
+│ nextRefreshAt   │         │ ...              │
+└────────┬────────┘         └────────┬─────────┘
+         │                           │
+         └──────────┬────────────────┘
+                    ▼
+         ┌────────────────────┐
+         │    AuthService     │
+         │  (coordinador)     │
+         ├────────────────────┤
+         │ login()            │
+         │ logout()           │
+         │ refreshToken()     │
+         └──────────┬─────────┘
+                    │
+         ┌──────────▼──────────────┐
+         │ TokenRefreshService     │
+         │ (programador)           │
+         ├─────────────────────────┤
+         │ scheduleTokenRefresh()  │
+         └─────────────────────────┘
+```
+
+### Extensión Futura
+
+En el futuro se pueden agregar stores adicionales:
+
+- **ExpenseStore**: Estado de gastos y categorías
+- **BudgetStore**: Estado de presupuestos
 - **NotificationsStore**: Estado de notificaciones
-- **CacheStore**: Datos en caché de la API
 
 Cada store debe:
 - Seguir el mismo patrón de NgRx SignalStore
@@ -366,5 +501,5 @@ Cada store debe:
 
 ---
 
-**Última actualización**: 2025-10-07
+**Última actualización**: 2025-10-09
 **Versión**: @ngrx/signals v20.0.1

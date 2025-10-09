@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError, filter, take, Observable } from 'rxjs';
 import { AuthService } from '@core/services/auth.service';
+import { AuthStore } from '@core/store';
 import { toObservable } from '@angular/core/rxjs-interop';
 
 /**
@@ -21,6 +22,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
+  const authStore = inject(AuthStore);
   const router = inject(Router);
 
   // Skip auth header for auth endpoints (login, register, refresh)
@@ -49,9 +51,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       // Handle 401 Unauthorized errors (token expired)
       if (error.status === 401 && !isAuthEndpoint && !req.url.includes('/auth/refresh')) {
         // Check if a refresh is already in progress
-        if (authService.isRefreshing()) {
+        if (authStore.isRefreshing()) {
           // Wait for the refresh to complete, then retry the request
-          return waitForRefreshToComplete(authService).pipe(
+          return waitForRefreshToComplete(authStore).pipe(
             switchMap(() => {
               // Refresh completed, retry with new token
               const newToken = authService.getAccessToken();
@@ -88,7 +90,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           catchError(refreshError => {
             // Refresh failed, clear tokens and redirect to login
             authService.clearTokens();
-            authService.isAuthenticated.set(false);
+            authStore.setAuthenticated(false);
             router.navigate(['/auth/login'], {
               queryParams: { sessionExpired: 'true' },
             });
@@ -107,8 +109,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
  * Wait for token refresh to complete
  * Returns an observable that emits when isRefreshing becomes false
  */
-function waitForRefreshToComplete(authService: AuthService): Observable<boolean> {
-  return toObservable(authService.isRefreshing).pipe(
+function waitForRefreshToComplete(authStore: InstanceType<typeof AuthStore>): Observable<boolean> {
+  return toObservable(authStore.isRefreshing).pipe(
     filter(isRefreshing => !isRefreshing), // Wait until refresh is done
     take(1) // Complete after first emission
   );

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '@core/services/auth.service';
+import { AuthStore } from '@core/store';
 
 /**
  * Auth Guard for protected routes
@@ -9,10 +9,10 @@ import { AuthService } from '@core/services/auth.service';
  * Redirects to login page if user is not authenticated
  */
 export const authGuard: CanActivateFn = (route, state) => {
-  const authService = inject(AuthService);
+  const authStore = inject(AuthStore);
   const router = inject(Router);
 
-  const isAuthenticated = authService.isAuthenticated();
+  const isAuthenticated = authStore.isAuthenticated();
 
   if (!isAuthenticated) {
     // Redirect to login with return URL
@@ -32,10 +32,10 @@ export const authGuard: CanActivateFn = (route, state) => {
  * Redirects to app root if user is already authenticated
  */
 export const guestGuard: CanActivateFn = () => {
-  const authService = inject(AuthService);
+  const authStore = inject(AuthStore);
   const router = inject(Router);
 
-  const isAuthenticated = authService.isAuthenticated();
+  const isAuthenticated = authStore.isAuthenticated();
 
   if (isAuthenticated) {
     // Redirect to app root if already logged in

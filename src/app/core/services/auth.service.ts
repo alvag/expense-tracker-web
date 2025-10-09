@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap, catchError, throwError } from 'rxjs';
@@ -20,7 +20,7 @@ import {
   User,
 } from '@core/models';
 import { StorageService } from './storage.service';
-import { UserStore } from '@core/store';
+import { UserStore, AuthStore } from '@core/store';
 
 interface JwtPayload extends Record<string, unknown> {
   exp?: number;
@@ -34,16 +34,11 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly storage = inject(StorageService);
   private readonly userStore = inject(UserStore);
+  private readonly authStore = inject(AuthStore);
 
   private readonly ACCESS_TOKEN_KEY = 'accessToken';
   private readonly REFRESH_TOKEN_KEY = 'refreshToken';
   private readonly API_URL = environment.apiUrl;
-
-  // Signal to track authentication state
-  isAuthenticated = signal<boolean>(this.hasValidToken());
-
-  // Signal to track if a refresh is currently in progress
-  isRefreshing = signal<boolean>(false);
 
   /**
    * Register a new user account
@@ -67,7 +62,7 @@ export class AuthService {
     return this.http.post<ApiResponse<VerifyEmailResponse>>(`${this.API_URL}/auth/verify-email`, data).pipe(
       tap(response => {
         this.saveTokens(response.data);
-        this.isAuthenticated.set(true);
+        this.authStore.setAuthenticated(true);
 
         // Calculate token expiry and fetch user profile
         const tokenExpiry = this.calculateTokenExpiry(response.data.expiresIn);
@@ -107,7 +102,7 @@ export class AuthService {
     return this.http.post<ApiResponse<LoginResponse>>(`${this.API_URL}/auth/login`, data).pipe(
       tap(response => {
         this.saveTokens(response.data);
-        this.isAuthenticated.set(true);
+        this.authStore.setAuthenticated(true);
 
         // Calculate token expiry from expiresIn (e.g., "15m")
         const tokenExpiry = this.calculateTokenExpiry(response.data.expiresIn);
@@ -133,24 +128,26 @@ export class AuthService {
     }
 
     // Mark refresh as in progress
-    this.isRefreshing.set(true);
+    this.authStore.setRefreshing(true);
     this.userStore.setRefreshStatus('refreshing');
 
     const data: RefreshTokenRequest = { refreshToken };
     return this.http.post<ApiResponse<RefreshTokenResponse>>(`${this.API_URL}/auth/refresh`, data).pipe(
       tap(response => {
         this.saveTokens(response.data);
-        this.isRefreshing.set(false);
 
         // Calculate new token expiry and update store metadata
         const tokenExpiry = this.calculateTokenExpiry(response.data.expiresIn);
         this.userStore.updateTokenMetadata(tokenExpiry);
+
+        // Mark refresh as completed
+        this.authStore.setRefreshing(false);
       }),
       catchError(error => {
         console.error('Token refresh error:', error);
         this.clearTokens();
-        this.isAuthenticated.set(false);
-        this.isRefreshing.set(false);
+        this.authStore.setRefreshing(false);
+        this.authStore.setAuthenticated(false);
         this.userStore.clearUser();
         this.userStore.setRefreshStatus('error');
         return throwError(() => error);
@@ -166,14 +163,14 @@ export class AuthService {
     return this.http.post<void>(`${this.API_URL}/auth/logout`, {}).pipe(
       tap(() => {
         this.clearTokens();
-        this.isAuthenticated.set(false);
+        this.authStore.clearAuth();
         this.userStore.clearUser();
         this.router.navigate(['/auth/login']);
       }),
       catchError(error => {
         // Even if server request fails, clear local tokens
         this.clearTokens();
-        this.isAuthenticated.set(false);
+        this.authStore.clearAuth();
         this.userStore.clearUser();
         this.router.navigate(['/auth/login']);
         console.error('Logout error:', error);
@@ -191,7 +188,7 @@ export class AuthService {
       tap(() => {
         // Password changed successfully, tokens are revoked
         this.clearTokens();
-        this.isAuthenticated.set(false);
+        this.authStore.clearAuth();
         this.userStore.clearUser();
         this.router.navigate(['/auth/login']);
       }),
@@ -232,14 +229,6 @@ export class AuthService {
   clearTokens(): void {
     this.storage.removeItem(this.ACCESS_TOKEN_KEY);
     this.storage.removeItem(this.REFRESH_TOKEN_KEY);
-  }
-
-  /**
-   * Check if user has a valid token
-   * Note: This only checks if token exists, not if it's expired
-   */
-  private hasValidToken(): boolean {
-    return !!this.getAccessToken();
   }
 
   /**

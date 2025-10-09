@@ -1,5 +1,6 @@
-import { Injectable, inject, signal, effect } from '@angular/core';
+import { Injectable, inject, effect } from '@angular/core';
 import { AuthService } from './auth.service';
+import { AuthStore } from '@core/store';
 
 /**
  * Token Refresh Service
@@ -11,16 +12,14 @@ import { AuthService } from './auth.service';
  * - Monitors token expiration time
  * - Automatically refreshes token 2 minutes before expiry
  * - Runs in background without user interaction
- * - Coordinates with AuthService
+ * - Coordinates with AuthStore and AuthService
  */
 @Injectable({
   providedIn: 'root',
 })
 export class TokenRefreshService {
   private readonly authService = inject(AuthService);
-
-  // Signal to track refresh scheduling
-  private readonly refreshScheduled = signal<boolean>(false);
+  private readonly authStore = inject(AuthStore);
 
   // Timer reference for cleanup
   private refreshTimer: ReturnType<typeof setTimeout> | null = null;
@@ -31,7 +30,7 @@ export class TokenRefreshService {
   constructor() {
     // Effect to monitor authentication state changes
     effect(() => {
-      const isAuthenticated = this.authService.isAuthenticated();
+      const isAuthenticated = this.authStore.isAuthenticated();
 
       if (isAuthenticated) {
         this.scheduleTokenRefresh();
@@ -69,12 +68,15 @@ export class TokenRefreshService {
     }
 
     // Schedule refresh
+    const nextRefreshAt = Date.now() + timeUntilRefresh;
     console.log(`Scheduling token refresh in ${Math.round(timeUntilRefresh / 1000)} seconds`);
+
     this.refreshTimer = setTimeout(() => {
       this.performRefresh();
     }, timeUntilRefresh);
 
-    this.refreshScheduled.set(true);
+    // Update store with refresh schedule info
+    this.authStore.scheduleRefresh(nextRefreshAt);
   }
 
   /**
@@ -121,15 +123,8 @@ export class TokenRefreshService {
     if (this.refreshTimer) {
       clearTimeout(this.refreshTimer);
       this.refreshTimer = null;
-      this.refreshScheduled.set(false);
+      this.authStore.cancelRefresh();
       console.log('Cancelled scheduled token refresh');
     }
-  }
-
-  /**
-   * Get refresh scheduled status (for debugging/testing)
-   */
-  isRefreshScheduled(): boolean {
-    return this.refreshScheduled();
   }
 }

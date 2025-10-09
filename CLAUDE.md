@@ -242,3 +242,4 @@ export class DashboardComponent {
 - usa archivos de barril cuando consideres necesario
 - No es necesario que escribas tanto en la documentacion, solo incluye informacion relevante, de lo contrario los archivos seran demasiado grandes
 - Si los archivos de documentacion pasan de 500 lineas, dividelo en documentos mas pequeños por secciones, si es necesario creas directorios y los referencias en el documento principal.
+- Al finalizar tareas criticas o cuando consideres relevante ejecuta: npm test -- --browsers=ChromeHeadless --watch=false
