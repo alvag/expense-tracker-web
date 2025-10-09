@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection } from '@angular/core';
 import { UserStore } from './user.store';
 import { User } from '@core/models';
 
@@ -11,7 +11,7 @@ describe('UserStore', () => {
     localStorage.clear();
 
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), UserStore],
+      providers: [provideZoneChangeDetection({ eventCoalescing: true }), UserStore],
     });
     store = TestBed.inject(UserStore);
   });

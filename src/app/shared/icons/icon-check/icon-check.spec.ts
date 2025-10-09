@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 
 import { IconCheck } from './icon-check';
 
@@ -9,6 +10,7 @@ describe('IconCheck', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [IconCheck],
+      providers: [provideZoneChangeDetection({ eventCoalescing: true })],
     }).compileComponents();
 
     fixture = TestBed.createComponent(IconCheck);
